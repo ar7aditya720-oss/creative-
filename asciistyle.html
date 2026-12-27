@@ -1,0 +1,1553 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viral ASCII Eye & Portrait Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Inter for UI, JetBrains Mono for razor-sharp ASCII -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'Menlo', 'Consolas', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090a0f;
+            color: #e4e4e7;
+        }
+        /* Sleek dark range sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 9999px;
+            background: #27272a;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #f4f7ff;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(244, 247, 255, 0.45);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border: none;
+            border-radius: 9999px;
+            background: #f4f7ff;
+            box-shadow: 0 0 8px rgba(244, 247, 255, 0.45);
+        }
+        /* Custom subtle scrollbar for control panel */
+        .studio-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .studio-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .studio-scroll::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        .studio-scroll::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        /* macOS Window Shadow */
+        .macos-shadow {
+            box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        /* Subtle ambient studio grid */
+        .studio-bg {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Drag cursor for pan */
+        .pan-cursor {
+            cursor: grab;
+        }
+        .pan-cursor:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-white/20 selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification (replaces alert/confirm) -->
+    <div id="toast" class="fixed top-4 right-4 z-50 transform transition-all duration-300 -translate-y-24 opacity-0 pointer-events-none">
+        <div class="bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 text-zinc-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="toastMsg">Ready</span>
+        </div>
+    </div>
+
+    <!-- Floating Exit Clean Record Mode Button -->
+    <button id="exitCleanModeBtn" class="hidden fixed top-4 right-4 z-50 px-3.5 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 backdrop-blur-md border border-zinc-700/70 text-xs font-medium text-zinc-200 shadow-xl transition flex items-center gap-2 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+        <span>Exit Clean Mode (Esc)</span>
+    </button>
+
+    <!-- Studio Header -->
+    <header id="studioHeader" class="w-full border-b border-zinc-800/80 bg-[#090a0f]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-mono font-bold text-sm shadow">
+                    @#
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
+                        Viral ASCII Eye & Portrait Studio
+                    </h1>
+                    <p class="text-[11px] text-zinc-400 hidden sm:block">High-precision monochrome & custom-text ASCII engine</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="headerUploadBtn" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                    <span>Upload Photo / Video</span>
+                </button>
+
+                <button id="cleanModeBtn" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer" title="Hide UI for clean screen recording">
+                    <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Clean Record Mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto">
+
+        <!-- Left Control Panel -->
+        <aside id="controlPanel" class="w-full lg:w-[350px] xl:w-[370px] shrink-0 border-b lg:border-b-0 lg:border-r border-zinc-800/80 bg-[#0d0e14]/80 backdrop-blur-xl p-4 space-y-4 lg:h-[calc(100vh-57px)] lg:overflow-y-auto studio-scroll">
+
+            <!-- 1. Media Upload Dropzone -->
+            <div id="dropZone" class="rounded-xl border border-dashed border-zinc-700 hover:border-zinc-400 bg-zinc-900/50 hover:bg-zinc-900/90 p-3.5 transition cursor-pointer">
+                <input type="file" id="fileInput" accept="image/*,video/*" class="hidden">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0 text-zinc-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="mediaName" class="text-xs font-semibold text-white truncate">Sample: Viral Eyes</p>
+                        <p class="text-[11px] text-zinc-400">Drop JPG, PNG, WebP, MP4, WebM</p>
+                    </div>
+                    <button id="resetSampleBtn" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-1 rounded bg-zinc-800/80 border border-zinc-700/60 transition">
+                        Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Crop & Framing -->
+            <div class="rounded-xl bg-zinc-900/50 border border-zinc-800/90 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Crop & Framing</h2>
+                    <button id="resetCropBtn" class="text-[11px] text-zinc-400 hover:text-white transition cursor-pointer">Reset</button>
+                </div>
+
+                <!-- Aspect Ratio Presets -->
+                <div class="grid grid-cols-3 gap-1.5" id="aspectPresets">
+                    <button data-aspect="16:7" class="aspect-btn px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-white text-zinc-950 border-white">Eye Strip</button>
+                    <button data-aspect="16:9" class="aspect-btn px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600">16:9</button>
+                    <button data-aspect="1:1" class="aspect-btn px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600">1:1</button>
+                    <button data-aspect="4:5" class="aspect-btn px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600">4:5</button>
+                    <button data-aspect="full" class="aspect-btn col-span-2 px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600">Full Photo</button>
+                </div>
+
+                <!-- Zoom Slider -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-zinc-400">Zoom</span>
+                        <span id="zoomVal" class="font-mono text-zinc-200">1.0x</span>
+                    </div>
+                    <input type="range" id="zoomSlider" min="1" max="4" step="0.05" value="1" class="w-full">
+                </div>
+
+                <!-- Pan X & Y Sliders -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Pan X</span>
+                            <span id="panXVal" class="font-mono text-zinc-300">0%</span>
+                        </div>
+                        <input type="range" id="panXSlider" min="-100" max="100" step="1" value="0" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Pan Y</span>
+                            <span id="panYVal" class="font-mono text-zinc-300">0%</span>
+                        </div>
+                        <input type="range" id="panYSlider" min="-100" max="100" step="1" value="0" class="w-full">
+                    </div>
+                </div>
+                <p class="text-[10px] text-zinc-500">Tip: Drag directly on the ASCII preview to pan smoothly.</p>
+            </div>
+
+            <!-- 3. Pro Image-to-ASCII Engine -->
+            <div class="rounded-xl bg-zinc-900/50 border border-zinc-800/90 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">ASCII Engine</h2>
+                    <button id="autoOptimizeBtn" class="px-2.5 py-1 rounded-md bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-300 text-[11px] font-semibold transition cursor-pointer">
+                        ✦ Auto-Optimize
+                    </button>
+                </div>
+
+                <!-- Character Style -->
+                <div class="space-y-1.5">
+                    <label for="charStyleSelect" class="block text-[11px] text-zinc-400">Character Style</label>
+                    <select id="charStyleSelect" class="w-full px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 outline-none focus:border-zinc-500">
+                        <option value="viral">Viral Classic ( .:-=+*#%@)</option>
+                        <option value="ultra">Ultra Detail (70-level ramp)</option>
+                        <option value="custom">Custom Text (e.g. I LOVE YOU)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Text Input (shown only when Custom Text is selected) -->
+                <div id="customTextWrap" class="hidden space-y-1">
+                    <label for="customTextInput" class="block text-[11px] text-zinc-400">Custom Repeating Text</label>
+                    <input type="text" id="customTextInput" value="I LOVE YOU " class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs font-mono text-white outline-none focus:border-white">
+                </div>
+
+                <!-- Color Theme -->
+                <div class="space-y-1.5">
+                    <label for="colorThemeSelect" class="block text-[11px] text-zinc-400">Color Theme</label>
+                    <select id="colorThemeSelect" class="w-full px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 outline-none focus:border-zinc-500">
+                        <option value="white">Viral Crisp White (#f4f7ff)</option>
+                        <option value="cyan">Ice Cyan (#38bdf8)</option>
+                        <option value="green">Matrix Green (#22c55e)</option>
+                        <option value="rose">Rose Pink (#fb7185)</option>
+                        <option value="original">Original Photo Color</option>
+                    </select>
+                </div>
+
+                <!-- Columns / Resolution -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-zinc-400">Resolution (Columns)</span>
+                        <span id="colsVal" class="font-mono text-zinc-200">120</span>
+                    </div>
+                    <input type="range" id="colsSlider" min="60" max="180" step="2" value="120" class="w-full">
+                </div>
+
+                <!-- Contrast & Brightness -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Contrast</span>
+                            <span id="contrastVal" class="font-mono text-zinc-200">+35</span>
+                        </div>
+                        <input type="range" id="contrastSlider" min="-100" max="150" step="1" value="35" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Brightness</span>
+                            <span id="brightnessVal" class="font-mono text-zinc-200">0</span>
+                        </div>
+                        <input type="range" id="brightnessSlider" min="-100" max="100" step="1" value="0" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Gamma & Sharpness -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Gamma</span>
+                            <span id="gammaVal" class="font-mono text-zinc-200">1.00</span>
+                        </div>
+                        <input type="range" id="gammaSlider" min="0.4" max="2.2" step="0.05" value="1.0" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Sharpness</span>
+                            <span id="sharpnessVal" class="font-mono text-zinc-200">25%</span>
+                        </div>
+                        <input type="range" id="sharpnessSlider" min="0" max="100" step="5" value="25" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Invert Toggle -->
+                <label class="flex items-center justify-between pt-1 cursor-pointer">
+                    <span class="text-xs text-zinc-300">Invert Luminance</span>
+                    <input type="checkbox" id="invertToggle" class="w-4 h-4 accent-white rounded cursor-pointer">
+                </label>
+            </div>
+
+            <!-- 4. Viral Animation Engine -->
+            <div class="rounded-xl bg-zinc-900/50 border border-zinc-800/90 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Viral Animation</h2>
+                    <button id="replayBtn" class="px-2.5 py-1 rounded-md bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-semibold transition cursor-pointer">
+                        ↻ Replay
+                    </button>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="animModeSelect" class="block text-[11px] text-zinc-400">Animation Mode</label>
+                    <select id="animModeSelect" class="w-full px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 outline-none focus:border-zinc-500">
+                        <option value="random">Viral Random Reveal</option>
+                        <option value="scanline">Scanline Sweep</option>
+                        <option value="iris">Center-Out Iris Reveal</option>
+                        <option value="static">Static (Instant)</option>
+                    </select>
+                </div>
+
+                <!-- Reveal Duration -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-zinc-400">Reveal Duration</span>
+                        <span id="durationVal" class="font-mono text-zinc-200">3.5s</span>
+                    </div>
+                    <input type="range" id="durationSlider" min="1" max="8" step="0.5" value="3.5" class="w-full">
+                </div>
+
+                <!-- Toggles -->
+                <div class="flex items-center justify-between gap-4 pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="glitchToggle" checked class="w-4 h-4 accent-white rounded cursor-pointer">
+                        <span class="text-xs text-zinc-300">Glitch Decode</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="loopToggle" class="w-4 h-4 accent-white rounded cursor-pointer">
+                        <span class="text-xs text-zinc-300">Loop</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 5. macOS Window & Exports -->
+            <div class="rounded-xl bg-zinc-900/50 border border-zinc-800/90 p-3.5 space-y-3">
+                <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Window & Exports</h2>
+
+                <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="frameToggle" checked class="w-4 h-4 accent-white rounded cursor-pointer">
+                        <span class="text-xs text-zinc-300">macOS Window Frame</span>
+                    </label>
+                </div>
+
+                <!-- Export Buttons -->
+                <div class="space-y-2 pt-1">
+                    <button id="exportWebmBtn" class="w-full px-3.5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 active:scale-[0.99] text-zinc-950 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="exportWebmText">Export Video (WebM)</span>
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="savePngBtn" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Save HD PNG</span>
+                        </button>
+                        <button id="exportHtmlBtn" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                            </svg>
+                            <span>Export HTML</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Stage: Realistic Dark macOS Window -->
+        <main id="stageArea" class="flex-1 studio-bg flex flex-col items-center justify-center p-4 sm:p-8 min-h-[420px] lg:min-h-[calc(100vh-57px)] relative overflow-hidden">
+
+            <!-- macOS Window Container -->
+            <div id="macosWindow" class="w-full max-w-4xl rounded-xl bg-black macos-shadow overflow-hidden transition-all duration-300">
+                <!-- macOS Title Bar -->
+                <div id="macosTitleBar" class="h-9 px-3.5 bg-[#1a1b20] border-b border-white/10 flex items-center justify-between select-none">
+                    <!-- Traffic Lights -->
+                    <div class="flex items-center gap-2 w-16">
+                        <span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block shadow-inner"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block shadow-inner"></span>
+                        <span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block shadow-inner"></span>
+                    </div>
+                    <!-- Editable Window Title -->
+                    <input
+                        id="windowTitleInput"
+                        type="text"
+                        value="ASCII Eyes"
+                        aria-label="Window Title"
+                        class="bg-transparent text-center text-xs font-medium text-zinc-300 focus:text-white outline-none focus:bg-white/5 px-2 py-0.5 rounded w-44 sm:w-64 transition"
+                    >
+                    <!-- Status Indicator -->
+                    <div class="w-16 flex justify-end">
+                        <span id="stageStatus" class="text-[10px] font-mono text-zinc-500">120c</span>
+                    </div>
+                </div>
+
+                <!-- Pure Black ASCII Canvas Container -->
+                <div id="canvasWrapper" class="bg-black w-full flex items-center justify-center p-2 sm:p-3 pan-cursor select-none touch-none">
+                    <canvas id="asciiCanvas" class="block max-w-full h-auto"></canvas>
+                </div>
+            </div>
+
+            <!-- Subtle Bottom Hint -->
+            <div id="stageHint" class="mt-4 flex items-center gap-4 text-[11px] text-zinc-500 font-mono">
+                <span id="fpsLabel">60 FPS</span>
+                <span>•</span>
+                <span id="gridDimLabel">120 × 30</span>
+                <span>•</span>
+                <span>Drag canvas to pan</span>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden Offscreen Media & Sampling Elements -->
+    <canvas id="cropCanvas" class="hidden"></canvas>
+    <canvas id="sampleCanvas" class="hidden"></canvas>
+    <video id="sourceVideo" class="hidden" playsinline muted loop crossorigin="anonymous"></video>
+
+    <script>
+        /**
+         * Viral ASCII Eye & Portrait Studio
+         * High-precision monochrome & custom-text ASCII engine with:
+         * - Photo & Video support
+         * - Interactive crop, zoom & pan
+         * - Histogram auto-contrast & 3x3 sharpening kernel
+         * - Viral random cell-by-cell reveal + glitch decode
+         * - WebM video, HD PNG, and Standalone HTML export
+         */
+
+        // --- Character Ramps ---
+        const RAMP_VIRAL = " .:-=+*#%@";
+        const RAMP_ULTRA = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+        const GLITCH_CHARS = "@#%*=+-:./\\|!?01";
+
+        const COLOR_THEMES = {
+            white: '#f4f7ff',
+            cyan: '#38bdf8',
+            green: '#22c55e',
+            rose: '#fb7185',
+            original: 'original'
+        };
+
+        // --- DOM Elements ---
+        const asciiCanvas = document.getElementById('asciiCanvas');
+        const asciiCtx = asciiCanvas.getContext('2d', { alpha: false });
+        const cropCanvas = document.getElementById('cropCanvas');
+        const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+        const sampleCanvas = document.getElementById('sampleCanvas');
+        const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+        const sourceVideo = document.getElementById('sourceVideo');
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const headerUploadBtn = document.getElementById('headerUploadBtn');
+        const resetSampleBtn = document.getElementById('resetSampleBtn');
+        const mediaNameEl = document.getElementById('mediaName');
+
+        const aspectBtns = document.querySelectorAll('.aspect-btn');
+        const zoomSlider = document.getElementById('zoomSlider');
+        const zoomVal = document.getElementById('zoomVal');
+        const panXSlider = document.getElementById('panXSlider');
+        const panXVal = document.getElementById('panXVal');
+        const panYSlider = document.getElementById('panYSlider');
+        const panYVal = document.getElementById('panYVal');
+        const resetCropBtn = document.getElementById('resetCropBtn');
+
+        const autoOptimizeBtn = document.getElementById('autoOptimizeBtn');
+        const charStyleSelect = document.getElementById('charStyleSelect');
+        const customTextWrap = document.getElementById('customTextWrap');
+        const customTextInput = document.getElementById('customTextInput');
+        const colorThemeSelect = document.getElementById('colorThemeSelect');
+        const colsSlider = document.getElementById('colsSlider');
+        const colsVal = document.getElementById('colsVal');
+        const contrastSlider = document.getElementById('contrastSlider');
+        const contrastVal = document.getElementById('contrastVal');
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const brightnessVal = document.getElementById('brightnessVal');
+        const gammaSlider = document.getElementById('gammaSlider');
+        const gammaVal = document.getElementById('gammaVal');
+        const sharpnessSlider = document.getElementById('sharpnessSlider');
+        const sharpnessVal = document.getElementById('sharpnessVal');
+        const invertToggle = document.getElementById('invertToggle');
+
+        const animModeSelect = document.getElementById('animModeSelect');
+        const durationSlider = document.getElementById('durationSlider');
+        const durationVal = document.getElementById('durationVal');
+        const glitchToggle = document.getElementById('glitchToggle');
+        const loopToggle = document.getElementById('loopToggle');
+        const replayBtn = document.getElementById('replayBtn');
+
+        const frameToggle = document.getElementById('frameToggle');
+        const macosWindow = document.getElementById('macosWindow');
+        const macosTitleBar = document.getElementById('macosTitleBar');
+        const windowTitleInput = document.getElementById('windowTitleInput');
+        const cleanModeBtn = document.getElementById('cleanModeBtn');
+        const exitCleanModeBtn = document.getElementById('exitCleanModeBtn');
+        const studioHeader = document.getElementById('studioHeader');
+        const controlPanel = document.getElementById('controlPanel');
+        const stageHint = document.getElementById('stageHint');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+
+        const exportWebmBtn = document.getElementById('exportWebmBtn');
+        const exportWebmText = document.getElementById('exportWebmText');
+        const savePngBtn = document.getElementById('savePngBtn');
+        const exportHtmlBtn = document.getElementById('exportHtmlBtn');
+
+        const stageStatus = document.getElementById('stageStatus');
+        const gridDimLabel = document.getElementById('gridDimLabel');
+        const fpsLabel = document.getElementById('fpsLabel');
+
+        // --- Studio State ---
+        const state = {
+            mediaType: 'sample', // 'sample' | 'image' | 'video'
+            sourceEl: null,      // HTMLCanvasElement | HTMLImageElement | HTMLVideoElement
+            sourceW: 960,
+            sourceH: 420,
+            aspect: '16:7',
+            zoom: 1.0,
+            panX: 0,
+            panY: 0,
+            cols: 120,
+            rows: 30,
+            contrast: 35,
+            brightness: 0,
+            gamma: 1.0,
+            sharpness: 25,
+            invert: false,
+            charStyle: 'viral',
+            customText: 'I LOVE YOU ',
+            colorTheme: 'white',
+            animMode: 'random',
+            duration: 3.5,
+            glitch: true,
+            loop: false,
+            animStartTime: performance.now(),
+            revealTimes: null,   // Float32Array of length cols * rows
+            isRecording: false,
+            needsSampleUpdate: true,
+            cachedGrid: null     // { lum: Float32Array, r: Uint8Array, g: Uint8Array, b: Uint8Array }
+        };
+
+        // --- Toast Helper ---
+        let toastTimer = null;
+        function showToast(msg, type = 'ok') {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            const txt = document.getElementById('toastMsg');
+            txt.textContent = msg;
+            dot.className = type === 'error'
+                ? 'w-2 h-2 rounded-full bg-rose-500 shrink-0'
+                : 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-24', 'opacity-0');
+            }, 2800);
+        }
+
+        /**
+         * Generates a high-contrast procedural "Viral Eyes" portrait illustration
+         * on an offscreen canvas so the studio looks authentic immediately on load.
+         */
+        function createSampleEyesCanvas() {
+            const c = document.createElement('canvas');
+            const w = 960;
+            const h = 420;
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+
+            // Moody skin-tone monochrome base
+            const bg = ctx.createRadialGradient(w * 0.5, h * 0.48, 60, w * 0.5, h * 0.5, w * 0.65);
+            bg.addColorStop(0, '#c8c8cc');
+            bg.addColorStop(0.55, '#686870');
+            bg.addColorStop(1, '#121216');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle nose bridge highlight
+            const bridge = ctx.createLinearGradient(w * 0.45, h * 0.35, w * 0.55, h * 0.35);
+            bridge.addColorStop(0, 'rgba(0,0,0,0.22)');
+            bridge.addColorStop(0.5, 'rgba(255,255,255,0.28)');
+            bridge.addColorStop(1, 'rgba(0,0,0,0.22)');
+            ctx.fillStyle = bridge;
+            ctx.fillRect(w * 0.44, h * 0.25, w * 0.12, h * 0.7);
+
+            // Helper to draw one realistic high-contrast eye
+            function drawEye(cx, cy, mirror) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(mirror, 1);
+
+                // Upper eyelid shadow
+                const lidShadow = ctx.createRadialGradient(0, -35, 20, 0, -20, 175);
+                lidShadow.addColorStop(0, 'rgba(15,15,20,0.75)');
+                lidShadow.addColorStop(1, 'rgba(15,15,20,0)');
+                ctx.fillStyle = lidShadow;
+                ctx.beginPath();
+                ctx.ellipse(0, -20, 175, 90, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Eyebrow
+                ctx.fillStyle = '#141418';
+                ctx.beginPath();
+                ctx.moveTo(-165, -75);
+                ctx.quadraticCurveTo(-40, -135, 145, -92);
+                ctx.quadraticCurveTo(155, -78, 138, -72);
+                ctx.quadraticCurveTo(-30, -104, -155, -58);
+                ctx.closePath();
+                ctx.fill();
+
+                // Eye almond clip path
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(-135, 8);
+                ctx.bezierCurveTo(-75, -62, 65, -62, 132, 6);
+                ctx.bezierCurveTo(65, 58, -75, 58, -135, 8);
+                ctx.closePath();
+                ctx.clip();
+
+                // Sclera (white of the eye)
+                const sclera = ctx.createRadialGradient(0, 0, 10, 0, 0, 135);
+                sclera.addColorStop(0, '#f4f4f8');
+                sclera.addColorStop(0.7, '#d0d0d8');
+                sclera.addColorStop(1, '#585862');
+                ctx.fillStyle = sclera;
+                ctx.fillRect(-150, -80, 300, 160);
+
+                // Iris
+                const irisGrad = ctx.createRadialGradient(-8, 0, 8, -8, 0, 58);
+                irisGrad.addColorStop(0, '#0a0a0d');
+                irisGrad.addColorStop(0.45, '#2b2b34');
+                irisGrad.addColorStop(0.82, '#5a5a68');
+                irisGrad.addColorStop(1, '#0d0d11');
+                ctx.fillStyle = irisGrad;
+                ctx.beginPath();
+                ctx.arc(-8, 0, 56, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pupil
+                ctx.fillStyle = '#030304';
+                ctx.beginPath();
+                ctx.arc(-8, 0, 24, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Crisp specular catchlights (signature viral eye sparkle)
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(10, -14, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(-22, 12, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Upper lid cast shadow across top of sclera/iris
+                const cast = ctx.createLinearGradient(0, -55, 0, -10);
+                cast.addColorStop(0, 'rgba(0,0,0,0.85)');
+                cast.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = cast;
+                ctx.fillRect(-150, -60, 300, 55);
+
+                ctx.restore(); // end eye clip
+
+                // Upper eyeliner & lashes
+                ctx.strokeStyle = '#060608';
+                ctx.lineWidth = 10;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-136, 8);
+                ctx.bezierCurveTo(-75, -64, 65, -64, 134, 6);
+                ctx.stroke();
+
+                // Lower lash line
+                ctx.strokeStyle = 'rgba(18,18,24,0.65)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(-128, 10);
+                ctx.bezierCurveTo(-65, 56, 60, 56, 128, 8);
+                ctx.stroke();
+
+                // Crease line above lid
+                ctx.strokeStyle = 'rgba(20,20,28,0.5)';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(-125, -22);
+                ctx.quadraticCurveTo(-5, -88, 122, -26);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            drawEye(w * 0.28, h * 0.56, 1);
+            drawEye(w * 0.72, h * 0.56, -1);
+
+            return c;
+        }
+
+        /**
+         * Returns the target aspect ratio (width / height) for the selected framing preset.
+         */
+        function getTargetAspectRatio() {
+            switch (state.aspect) {
+                case '16:7': return 16 / 7;
+                case '16:9': return 16 / 9;
+                case '1:1': return 1;
+                case '4:5': return 4 / 5;
+                case 'full':
+                default:
+                    return (state.sourceW && state.sourceH) ? (state.sourceW / state.sourceH) : (16 / 7);
+            }
+        }
+
+        /**
+         * Computes grid dimensions (cols x rows) accounting for monospace character
+         * aspect ratio (~0.55) so faces and eyes are never stretched.
+         */
+        function updateGridDimensions() {
+            const targetAspect = getTargetAspectRatio();
+            const charAspect = 0.55; // monospace char width / height
+            const cols = state.cols;
+            const rows = Math.max(12, Math.round((cols / targetAspect) * charAspect));
+
+            const dimsChanged = (rows !== state.rows) || !state.revealTimes || state.revealTimes.length !== cols * rows;
+            state.rows = rows;
+
+            if (dimsChanged) {
+                generateRevealTimes();
+            }
+
+            stageStatus.textContent = `${cols}×${rows}`;
+            gridDimLabel.textContent = `${cols} × ${rows}`;
+            resizeDisplayCanvas();
+        }
+
+        /**
+         * Generates reveal timestamps for every (row, col) cell based on the selected animation mode.
+         */
+        function generateRevealTimes() {
+            const total = state.cols * state.rows;
+            const arr = new Float32Array(total);
+            const dur = state.duration;
+            const cx = (state.cols - 1) / 2;
+            const cy = (state.rows - 1) / 2;
+            const maxDist = Math.hypot(cx, cy) || 1;
+
+            for (let y = 0; y < state.rows; y++) {
+                for (let x = 0; x < state.cols; x++) {
+                    const idx = y * state.cols + x;
+                    if (state.animMode === 'random') {
+                        arr[idx] = Math.random() * dur;
+                    } else if (state.animMode === 'scanline') {
+                        // Top-to-bottom sweep with subtle horizontal jitter
+                        arr[idx] = ((y / state.rows) * 0.92 + (x / state.cols) * 0.08) * dur;
+                    } else if (state.animMode === 'iris') {
+                        // Center-out radial reveal
+                        const dist = Math.hypot(x - cx, (y - cy) * 1.8) / maxDist;
+                        arr[idx] = Math.min(1, dist) * dur;
+                    } else {
+                        arr[idx] = 0;
+                    }
+                }
+            }
+            state.revealTimes = arr;
+        }
+
+        /**
+         * Sizes the high-DPI HTML5 display canvas so characters are razor-sharp.
+         */
+        function resizeDisplayCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetAspect = getTargetAspectRatio();
+
+            // Base logical width for crisp rendering (1080px gives great PNG/WebM quality)
+            const logicalW = 1080;
+            const logicalH = Math.round(logicalW / targetAspect);
+
+            asciiCanvas.width = Math.round(logicalW * dpr);
+            asciiCanvas.height = Math.round(logicalH * dpr);
+            asciiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * Draws the cropped/zoomed/panned region of the active photo or video
+         * into sampleCanvas and computes luminance + RGB arrays with sharpening & adjustments.
+         */
+        function sampleCurrentFrame() {
+            if (!state.sourceEl) return;
+            if (state.mediaType === 'video' && sourceVideo.readyState < 2) return;
+
+            const srcW = state.mediaType === 'video' ? sourceVideo.videoWidth : state.sourceW;
+            const srcH = state.mediaType === 'video' ? sourceVideo.videoHeight : state.sourceH;
+            if (!srcW || !srcH) return;
+
+            const targetAspect = getTargetAspectRatio();
+            const srcAspect = srcW / srcH;
+
+            // Compute base crop rectangle covering targetAspect
+            let baseW, baseH;
+            if (srcAspect > targetAspect) {
+                baseH = srcH;
+                baseW = srcH * targetAspect;
+            } else {
+                baseW = srcW;
+                baseH = srcW / targetAspect;
+            }
+
+            // Apply zoom
+            const cropW = baseW / state.zoom;
+            const cropH = baseH / state.zoom;
+
+            // Apply pan (-100% to +100% of available overflow)
+            const maxPanX = Math.max(0, (srcW - cropW) / 2);
+            const maxPanY = Math.max(0, (srcH - cropH) / 2);
+            const sx = (srcW - cropW) / 2 - (state.panX / 100) * maxPanX;
+            const sy = (srcH - cropH) / 2 - (state.panY / 100) * maxPanY;
+
+            const cols = state.cols;
+            const rows = state.rows;
+            if (sampleCanvas.width !== cols || sampleCanvas.height !== rows) {
+                sampleCanvas.width = cols;
+                sampleCanvas.height = rows;
+            }
+
+            sampleCtx.drawImage(state.sourceEl, sx, sy, cropW, cropH, 0, 0, cols, rows);
+            const imgData = sampleCtx.getImageData(0, 0, cols, rows).data;
+
+            const total = cols * rows;
+            const rawLum = new Float32Array(total);
+            const rArr = new Uint8Array(total);
+            const gArr = new Uint8Array(total);
+            const bArr = new Uint8Array(total);
+
+            for (let i = 0; i < total; i++) {
+                const p = i * 4;
+                const r = imgData[p];
+                const g = imgData[p + 1];
+                const b = imgData[p + 2];
+                rArr[i] = r;
+                gArr[i] = g;
+                bArr[i] = b;
+                // Perceptual luminance
+                rawLum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+            }
+
+            // Optional 3x3 Unsharp Mask / Edge Boost
+            let lum = rawLum;
+            if (state.sharpness > 0) {
+                const amount = (state.sharpness / 100) * 1.4;
+                const sharpLum = new Float32Array(total);
+                for (let y = 0; y < rows; y++) {
+                    for (let x = 0; x < cols; x++) {
+                        const idx = y * cols + x;
+                        const center = rawLum[idx];
+                        const up = rawLum[Math.max(0, y - 1) * cols + x];
+                        const down = rawLum[Math.min(rows - 1, y + 1) * cols + x];
+                        const left = rawLum[y * cols + Math.max(0, x - 1)];
+                        const right = rawLum[y * cols + Math.min(cols - 1, x + 1)];
+                        const blur = (up + down + left + right) * 0.25;
+                        sharpLum[idx] = center + (center - blur) * amount;
+                    }
+                }
+                lum = sharpLum;
+            }
+
+            // Apply Brightness, Contrast, Gamma, Invert
+            const contrastFactor = (259 * (state.contrast + 255)) / (255 * (259 - Math.min(254, state.contrast)));
+            const invGamma = 1 / state.gamma;
+
+            for (let i = 0; i < total; i++) {
+                let v = lum[i] + state.brightness;
+                v = contrastFactor * (v - 128) + 128;
+                v = Math.max(0, Math.min(255, v));
+                v = Math.pow(v / 255, invGamma) * 255;
+                if (state.invert) v = 255 - v;
+                lum[i] = v;
+            }
+
+            state.cachedGrid = { lum, r: rArr, g: gArr, b: bArr };
+            state.needsSampleUpdate = false;
+        }
+
+        /**
+         * Auto-Optimizes Contrast & Brightness using 2nd-98th percentile histogram stretch
+         * on the current cropped frame so dim or washed-out photos immediately pop.
+         */
+        function autoOptimizeContrast() {
+            if (!state.sourceEl) return;
+            // Temporarily sample raw luminance
+            const prevC = state.contrast;
+            const prevB = state.brightness;
+            const prevG = state.gamma;
+            const prevS = state.sharpness;
+            const prevInv = state.invert;
+
+            state.contrast = 0;
+            state.brightness = 0;
+            state.gamma = 1.0;
+            state.sharpness = 0;
+            state.invert = false;
+            sampleCurrentFrame();
+
+            const lum = state.cachedGrid.lum;
+            const hist = new Uint32Array(256);
+            for (let i = 0; i < lum.length; i++) {
+                hist[Math.max(0, Math.min(255, Math.round(lum[i])))]++;
+            }
+
+            const total = lum.length;
+            let low = 0, high = 255, sum = 0;
+            for (let i = 0; i < 256; i++) {
+                sum += hist[i];
+                if (sum >= total * 0.03) { low = i; break; }
+            }
+            sum = 0;
+            for (let i = 255; i >= 0; i--) {
+                sum += hist[i];
+                if (sum >= total * 0.03) { high = i; break; }
+            }
+
+            const range = Math.max(25, high - low);
+            const mid = (low + high) / 2;
+            const targetBrightness = Math.round(Math.max(-80, Math.min(80, 128 - mid)));
+            const desiredGain = Math.min(2.6, 235 / range);
+            const targetContrast = Math.round(Math.max(-50, Math.min(130, ((desiredGain - 1) / (desiredGain + 1)) * 255 + 25)));
+
+            state.brightness = targetBrightness;
+            state.contrast = targetContrast;
+            state.gamma = prevG;
+            state.sharpness = Math.max(25, prevS);
+            state.invert = prevInv;
+
+            // Sync UI sliders
+            brightnessSlider.value = state.brightness;
+            brightnessVal.textContent = state.brightness > 0 ? `+${state.brightness}` : `${state.brightness}`;
+            contrastSlider.value = state.contrast;
+            contrastVal.textContent = state.contrast > 0 ? `+${state.contrast}` : `${state.contrast}`;
+            sharpnessSlider.value = state.sharpness;
+            sharpnessVal.textContent = `${state.sharpness}%`;
+
+            state.needsSampleUpdate = true;
+            showToast(`Auto-Optimized (Contrast ${contrastVal.textContent}, Brightness ${brightnessVal.textContent})`);
+        }
+
+        /**
+         * Main animation & render loop (60fps via requestAnimationFrame).
+         */
+        let lastFpsTime = performance.now();
+        let frameCount = 0;
+
+        function renderLoop(now) {
+            requestAnimationFrame(renderLoop);
+
+            // FPS counter
+            frameCount++;
+            if (now - lastFpsTime >= 600) {
+                const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+                fpsLabel.textContent = `${fps} FPS`;
+                frameCount = 0;
+                lastFpsTime = now;
+            }
+
+            // Re-sample every frame for video, or on-demand for static images
+            if (state.mediaType === 'video' || state.needsSampleUpdate) {
+                sampleCurrentFrame();
+            }
+            if (!state.cachedGrid) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const logicalW = asciiCanvas.width / dpr;
+            const logicalH = asciiCanvas.height / dpr;
+
+            // Pure black background
+            asciiCtx.fillStyle = '#000000';
+            asciiCtx.fillRect(0, 0, logicalW, logicalH);
+
+            const cols = state.cols;
+            const rows = state.rows;
+            const cellW = logicalW / cols;
+            const cellH = logicalH / rows;
+            const fontSize = Math.max(6, cellH * 1.05);
+
+            asciiCtx.font = `600 ${fontSize.toFixed(2)}px "JetBrains Mono", Menlo, Consolas, monospace`;
+            asciiCtx.textBaseline = 'top';
+            asciiCtx.textAlign = 'left';
+
+            const elapsed = (now - state.animStartTime) / 1000;
+            const totalCycle = state.duration + 1.8;
+            if (state.loop && !state.isRecording && state.animMode !== 'static' && elapsed > totalCycle) {
+                state.animStartTime = now;
+                if (state.animMode === 'random') generateRevealTimes();
+            }
+
+            const { lum, r, g, b } = state.cachedGrid;
+            const revealTimes = state.revealTimes;
+            const ramp = state.charStyle === 'ultra' ? RAMP_ULTRA : RAMP_VIRAL;
+            const rampLen = ramp.length;
+            const customMsg = (state.customText && state.customText.length > 0) ? state.customText : 'I LOVE YOU ';
+            const themeColor = COLOR_THEMES[state.colorTheme];
+            const isOriginalColor = themeColor === 'original';
+            const isCustomText = state.charStyle === 'custom';
+            const useGlitch = state.glitch && state.animMode !== 'static';
+            const glitchWindow = 0.12; // 120ms scramble before locking in
+
+            if (!isOriginalColor && !isCustomText) {
+                asciiCtx.fillStyle = themeColor;
+            }
+
+            let customIdx = 0;
+
+            for (let y = 0; y < rows; y++) {
+                const yPos = y * cellH;
+                for (let x = 0; x < cols; x++) {
+                    const idx = y * cols + x;
+                    const rt = revealTimes[idx];
+
+                    // Not yet revealed
+                    if (state.animMode !== 'static' && elapsed < rt) {
+                        customIdx++;
+                        continue;
+                    }
+
+                    const v = lum[idx]; // 0..255
+                    let ch;
+
+                    // Glitch decode scramble for 120ms after reveal
+                    if (useGlitch && elapsed < rt + glitchWindow) {
+                        const glitchSeed = Math.floor((elapsed * 40 + idx * 7)) % GLITCH_CHARS.length;
+                        ch = GLITCH_CHARS[glitchSeed];
+                    } else if (isCustomText) {
+                        ch = customMsg[customIdx % customMsg.length];
+                    } else {
+                        const rampIdx = Math.min(rampLen - 1, Math.floor((v / 255) * rampLen));
+                        ch = ramp[rampIdx];
+                    }
+                    customIdx++;
+
+                    if (ch === ' ') continue;
+
+                    if (isOriginalColor) {
+                        asciiCtx.fillStyle = `rgb(${r[idx]},${g[idx]},${b[idx]})`;
+                    } else if (isCustomText) {
+                        // Modulate brightness/opacity by pixel luminance so portrait stays razor-sharp
+                        const alpha = Math.max(0.06, v / 255);
+                        asciiCtx.globalAlpha = alpha;
+                        asciiCtx.fillStyle = themeColor;
+                    }
+
+                    asciiCtx.fillText(ch, x * cellW, yPos);
+                }
+            }
+
+            if (isCustomText) {
+                asciiCtx.globalAlpha = 1.0;
+            }
+        }
+
+        /**
+         * Replays the reveal animation from 0%.
+         */
+        function replayAnimation() {
+            if (state.animMode === 'random') {
+                generateRevealTimes();
+            }
+            state.animStartTime = performance.now();
+        }
+
+        /**
+         * Loads an uploaded image or video file.
+         */
+        function handleMediaFile(file) {
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+
+            if (file.type.startsWith('video/')) {
+                sourceVideo.src = url;
+                sourceVideo.onloadedmetadata = () => {
+                    sourceVideo.play().catch(() => {});
+                    state.mediaType = 'video';
+                    state.sourceEl = sourceVideo;
+                    state.sourceW = sourceVideo.videoWidth;
+                    state.sourceH = sourceVideo.videoHeight;
+                    mediaNameEl.textContent = file.name;
+                    resetCrop();
+                    updateGridDimensions();
+                    replayAnimation();
+                    showToast(`Loaded video: ${file.name}`);
+                };
+            } else if (file.type.startsWith('image/')) {
+                sourceVideo.pause();
+                const img = new Image();
+                img.onload = () => {
+                    state.mediaType = 'image';
+                    state.sourceEl = img;
+                    state.sourceW = img.naturalWidth;
+                    state.sourceH = img.naturalHeight;
+                    mediaNameEl.textContent = file.name;
+                    resetCrop();
+                    updateGridDimensions();
+                    state.needsSampleUpdate = true;
+                    replayAnimation();
+                    showToast(`Loaded photo: ${file.name}`);
+                };
+                img.onerror = () => showToast('Could not read that image.', 'error');
+                img.src = url;
+            } else {
+                showToast('Please upload an image (JPG, PNG, WebP) or video (MP4, WebM).', 'error');
+            }
+        }
+
+        function resetCrop() {
+            state.zoom = 1.0;
+            state.panX = 0;
+            state.panY = 0;
+            zoomSlider.value = 1.0;
+            zoomVal.textContent = '1.0x';
+            panXSlider.value = 0;
+            panXVal.textContent = '0%';
+            panYSlider.value = 0;
+            panYVal.textContent = '0%';
+            state.needsSampleUpdate = true;
+        }
+
+        /**
+         * Exports the animation as a crisp WebM video using MediaRecorder.
+         */
+        function exportWebM() {
+            if (state.isRecording) return;
+            if (typeof MediaRecorder === 'undefined' || !asciiCanvas.captureStream) {
+                showToast('WebM recording is not supported in this browser.', 'error');
+                return;
+            }
+
+            const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+            const mimeType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+            try {
+                const stream = asciiCanvas.captureStream(30);
+                const recorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : undefined);
+                const chunks = [];
+
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    state.isRecording = false;
+                    exportWebmBtn.disabled = false;
+                    exportWebmText.textContent = 'Export Video (WebM)';
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${(windowTitleInput.value || 'ascii_eyes').replace(/\s+/g, '_').toLowerCase()}.webm`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Exported WebM video!');
+                };
+
+                state.isRecording = true;
+                exportWebmBtn.disabled = true;
+                exportWebmText.textContent = 'Recording Animation...';
+                replayAnimation();
+                recorder.start();
+
+                const recordMs = (state.duration + 1.5) * 1000;
+                setTimeout(() => {
+                    if (recorder.state === 'recording') recorder.stop();
+                }, recordMs);
+            } catch (err) {
+                state.isRecording = false;
+                exportWebmBtn.disabled = false;
+                exportWebmText.textContent = 'Export Video (WebM)';
+                showToast('Unable to record WebM video.', 'error');
+            }
+        }
+
+        /**
+         * Saves the current high-res ASCII frame as a PNG image.
+         */
+        function saveHDPng() {
+            try {
+                const a = document.createElement('a');
+                a.download = `${(windowTitleInput.value || 'ascii_eyes').replace(/\s+/g, '_').toLowerCase()}.png`;
+                a.href = asciiCanvas.toDataURL('image/png');
+                a.click();
+                showToast('Saved HD PNG!');
+            } catch (e) {
+                showToast('Unable to save PNG.', 'error');
+            }
+        }
+
+        /**
+         * Exports a single self-contained HTML file with the user's current cropped
+         * photo embedded as Base64 and the exact viral animated macOS ASCII player.
+         */
+        function exportStandaloneHTML() {
+            if (!state.sourceEl) return;
+
+            // Capture the current cropped frame to a compact Base64 JPEG
+            const targetAspect = getTargetAspectRatio();
+            const expW = 640;
+            const expH = Math.round(expW / targetAspect);
+            cropCanvas.width = expW;
+            cropCanvas.height = expH;
+
+            const srcW = state.mediaType === 'video' ? sourceVideo.videoWidth : state.sourceW;
+            const srcH = state.mediaType === 'video' ? sourceVideo.videoHeight : state.sourceH;
+            const srcAspect = srcW / srcH;
+            let baseW = srcAspect > targetAspect ? srcH * targetAspect : srcW;
+            let baseH = srcAspect > targetAspect ? srcH : srcW / targetAspect;
+            const cropW = baseW / state.zoom;
+            const cropH = baseH / state.zoom;
+            const maxPanX = Math.max(0, (srcW - cropW) / 2);
+            const maxPanY = Math.max(0, (srcH - cropH) / 2);
+            const sx = (srcW - cropW) / 2 - (state.panX / 100) * maxPanX;
+            const sy = (srcH - cropH) / 2 - (state.panY / 100) * maxPanY;
+
+            cropCtx.drawImage(state.sourceEl, sx, sy, cropW, cropH, 0, 0, expW, expH);
+            const base64Img = cropCanvas.toDataURL('image/jpeg', 0.88);
+
+            const safeTitle = (windowTitleInput.value || 'ASCII Eyes').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeCustom = (state.customText || 'I LOVE YOU ').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+            const cfg = JSON.stringify({
+                cols: state.cols,
+                rows: state.rows,
+                contrast: state.contrast,
+                brightness: state.brightness,
+                gamma: state.gamma,
+                sharpness: state.sharpness,
+                invert: state.invert,
+                charStyle: state.charStyle,
+                customText: safeCustom,
+                colorTheme: COLOR_THEMES[state.colorTheme],
+                animMode: state.animMode,
+                duration: state.duration,
+                glitch: state.glitch,
+                aspect: targetAspect
+            });
+
+            const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${safeTitle}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#090a0f;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .win{width:100%;max-width:960px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 28px 70px -15px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.1)}
+  .bar{height:34px;background:#1a1b20;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+  .dots{display:flex;gap:8px}.dot{width:12px;height:12px;border-radius:50%}
+  .title{font-size:12px;color:#d4d4d8;font-weight:500}
+  canvas{display:block;width:100%;height:auto;background:#000}
+  .btn{margin-top:16px;padding:8px 18px;border-radius:10px;border:1px solid #3f3f46;background:#18181b;color:#f4f4f5;font-size:12px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#27272a}
+</style></head><body>
+<div class="win">
+  <div class="bar"><div class="dots"><span class="dot" style="background:#ff5f56"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span></div><div class="title">${safeTitle}</div><div style="width:52px"></div></div>
+  <div style="padding:10px;background:#000"><canvas id="c"></canvas></div>
+</div>
+<button class="btn" id="replay">↻ Replay Animation</button>
+<script>
+const IMG_SRC="${base64Img}";
+const CFG=${cfg};
+const RAMP_V=" .:-=+*#%@";
+const RAMP_U=" .'\`^\\",:;Il!i><~+_-?][}{1)(|\\\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+const GLITCH="@#%*=+-:./\\\\|!?01";
+const canvas=document.getElementById("c"),ctx=canvas.getContext("2d",{alpha:false});
+let grid=null,times=new Float32Array(CFG.cols*CFG.rows),start=performance.now();
+function genTimes(){
+  const cx=(CFG.cols-1)/2,cy=(CFG.rows-1)/2,md=Math.hypot(cx,cy)||1;
+  for(let y=0;y<CFG.rows;y++)for(let x=0;x<CFG.cols;x++){
+    const i=y*CFG.cols+x;
+    if(CFG.animMode==="random")times[i]=Math.random()*CFG.duration;
+    else if(CFG.animMode==="scanline")times[i]=((y/CFG.rows)*.92+(x/CFG.cols)*.08)*CFG.duration;
+    else if(CFG.animMode==="iris")times[i]=Math.min(1,Math.hypot(x-cx,(y-cy)*1.8)/md)*CFG.duration;
+    else times[i]=0;
+  }
+}
+const img=new Image();
+img.onload=()=>{
+  const off=document.createElement("canvas");off.width=CFG.cols;off.height=CFG.rows;
+  const octx=off.getContext("2d");octx.drawImage(img,0,0,CFG.cols,CFG.rows);
+  const d=octx.getImageData(0,0,CFG.cols,CFG.rows).data,n=CFG.cols*CFG.rows;
+  const lum=new Float32Array(n),r=new Uint8Array(n),g=new Uint8Array(n),b=new Uint8Array(n);
+  const cf=(259*(CFG.contrast+255))/(255*(259-Math.min(254,CFG.contrast))),ig=1/CFG.gamma;
+  for(let i=0;i<n;i++){
+    r[i]=d[i*4];g[i]=d[i*4+1];b[i]=d[i*4+2];
+    let v=0.299*r[i]+0.587*g[i]+0.114*b[i]+CFG.brightness;
+    v=Math.max(0,Math.min(255,cf*(v-128)+128));
+    v=Math.pow(v/255,ig)*255;if(CFG.invert)v=255-v;lum[i]=v;
+  }
+  grid={lum,r,g,b};
+  canvas.width=1080;canvas.height=Math.round(1080/CFG.aspect);
+  genTimes();start=performance.now();requestAnimationFrame(draw);
+};
+img.src=IMG_SRC;
+function draw(now){
+  requestAnimationFrame(draw);if(!grid)return;
+  const W=canvas.width,H=canvas.height,cw=W/CFG.cols,ch=H/CFG.rows,el=(now-start)/1000;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  ctx.font="600 "+(ch*1.05).toFixed(2)+"px 'JetBrains Mono',Menlo,Consolas,monospace";ctx.textBaseline="top";
+  const ramp=CFG.charStyle==="ultra"?RAMP_U:RAMP_V,isOrig=CFG.colorTheme==="original",isCust=CFG.charStyle==="custom";
+  if(!isOrig&&!isCust)ctx.fillStyle=CFG.colorTheme;
+  let ci=0;
+  for(let y=0;y<CFG.rows;y++)for(let x=0;x<CFG.cols;x++){
+    const i=y*CFG.cols+x,rt=times[i];
+    if(CFG.animMode!=="static"&&el<rt){ci++;continue;}
+    let c;
+    if(CFG.glitch&&CFG.animMode!=="static"&&el<rt+0.12)c=GLITCH[Math.floor(el*40+i*7)%GLITCH.length];
+    else if(isCust)c=CFG.customText[ci%CFG.customText.length];
+    else c=ramp[Math.min(ramp.length-1,Math.floor((grid.lum[i]/255)*ramp.length))];
+    ci++;if(c===" ")continue;
+    if(isOrig)ctx.fillStyle="rgb("+grid.r[i]+","+grid.g[i]+","+grid.b[i]+")";
+    else if(isCust){ctx.globalAlpha=Math.max(0.06,grid.lum[i]/255);ctx.fillStyle=CFG.colorTheme;}
+    ctx.fillText(c,x*cw,y*ch);
+  }
+  if(isCust)ctx.globalAlpha=1;
+}
+document.getElementById("replay").onclick=()=>{genTimes();start=performance.now();};
+<\/script></body></html>`;
+
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(windowTitleInput.value || 'ascii_eyes').replace(/\s+/g, '_').toLowerCase()}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported Standalone HTML with image embedded!');
+        }
+
+        // --- Direct Drag-to-Pan on Canvas ---
+        let isDragging = false;
+        let dragStartX = 0, dragStartY = 0;
+        let startPanX = 0, startPanY = 0;
+
+        function startPan(clientX, clientY) {
+            isDragging = true;
+            dragStartX = clientX;
+            dragStartY = clientY;
+            startPanX = state.panX;
+            startPanY = state.panY;
+        }
+        function movePan(clientX, clientY) {
+            if (!isDragging) return;
+            const dx = clientX - dragStartX;
+            const dy = clientY - dragStartY;
+            const sensitivity = 0.35;
+            state.panX = Math.max(-100, Math.min(100, Math.round(startPanX + dx * sensitivity)));
+            state.panY = Math.max(-100, Math.min(100, Math.round(startPanY + dy * sensitivity)));
+            panXSlider.value = state.panX;
+            panXVal.textContent = `${state.panX}%`;
+            panYSlider.value = state.panY;
+            panYVal.textContent = `${state.panY}%`;
+            state.needsSampleUpdate = true;
+        }
+        function endPan() { isDragging = false; }
+
+        canvasWrapper.addEventListener('mousedown', (e) => startPan(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => movePan(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endPan);
+
+        canvasWrapper.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) startPan(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (isDragging && e.touches.length === 1) movePan(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', endPan);
+
+        // --- UI Event Listeners ---
+        dropZone.addEventListener('click', (e) => {
+            if (e.target === resetSampleBtn) return;
+            fileInput.click();
+        });
+        headerUploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleMediaFile(e.target.files[0]);
+                fileInput.value = '';
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-white', 'bg-zinc-800/80');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-white', 'bg-zinc-800/80');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-white', 'bg-zinc-800/80');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleMediaFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        resetSampleBtn.addEventListener('click', () => {
+            sourceVideo.pause();
+            const sample = createSampleEyesCanvas();
+            state.mediaType = 'sample';
+            state.sourceEl = sample;
+            state.sourceW = sample.width;
+            state.sourceH = sample.height;
+            mediaNameEl.textContent = 'Sample: Viral Eyes';
+            resetCrop();
+            updateGridDimensions();
+            state.needsSampleUpdate = true;
+            replayAnimation();
+        });
+
+        aspectBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                aspectBtns.forEach(b => {
+                    b.className = 'aspect-btn px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-600' + (b.dataset.aspect === 'full' ? ' col-span-2' : '');
+                });
+                btn.className = 'aspect-btn px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer bg-white text-zinc-950 border-white' + (btn.dataset.aspect === 'full' ? ' col-span-2' : '');
+                state.aspect = btn.dataset.aspect;
+                updateGridDimensions();
+                state.needsSampleUpdate = true;
+            });
+        });
+
+        zoomSlider.addEventListener('input', () => {
+            state.zoom = parseFloat(zoomSlider.value);
+            zoomVal.textContent = `${state.zoom.toFixed(2)}x`;
+            state.needsSampleUpdate = true;
+        });
+        panXSlider.addEventListener('input', () => {
+            state.panX = parseInt(panXSlider.value, 10);
+            panXVal.textContent = `${state.panX}%`;
+            state.needsSampleUpdate = true;
+        });
+        panYSlider.addEventListener('input', () => {
+            state.panY = parseInt(panYSlider.value, 10);
+            panYVal.textContent = `${state.panY}%`;
+            state.needsSampleUpdate = true;
+        });
+        resetCropBtn.addEventListener('click', resetCrop);
+
+        autoOptimizeBtn.addEventListener('click', autoOptimizeContrast);
+
+        charStyleSelect.addEventListener('change', () => {
+            state.charStyle = charStyleSelect.value;
+            customTextWrap.classList.toggle('hidden', state.charStyle !== 'custom');
+        });
+        customTextInput.addEventListener('input', () => {
+            state.customText = customTextInput.value;
+        });
+        colorThemeSelect.addEventListener('change', () => {
+            state.colorTheme = colorThemeSelect.value;
+        });
+
+        colsSlider.addEventListener('input', () => {
+            state.cols = parseInt(colsSlider.value, 10);
+            colsVal.textContent = `${state.cols}`;
+            updateGridDimensions();
+            state.needsSampleUpdate = true;
+        });
+        contrastSlider.addEventListener('input', () => {
+            state.contrast = parseInt(contrastSlider.value, 10);
+            contrastVal.textContent = state.contrast > 0 ? `+${state.contrast}` : `${state.contrast}`;
+            state.needsSampleUpdate = true;
+        });
+        brightnessSlider.addEventListener('input', () => {
+            state.brightness = parseInt(brightnessSlider.value, 10);
+            brightnessVal.textContent = state.brightness > 0 ? `+${state.brightness}` : `${state.brightness}`;
+            state.needsSampleUpdate = true;
+        });
+        gammaSlider.addEventListener('input', () => {
+            state.gamma = parseFloat(gammaSlider.value);
+            gammaVal.textContent = state.gamma.toFixed(2);
+            state.needsSampleUpdate = true;
+        });
+        sharpnessSlider.addEventListener('input', () => {
+            state.sharpness = parseInt(sharpnessSlider.value, 10);
+            sharpnessVal.textContent = `${state.sharpness}%`;
+            state.needsSampleUpdate = true;
+        });
+        invertToggle.addEventListener('change', () => {
+            state.invert = invertToggle.checked;
+            state.needsSampleUpdate = true;
+        });
+
+        animModeSelect.addEventListener('change', () => {
+            state.animMode = animModeSelect.value;
+            generateRevealTimes();
+            replayAnimation();
+        });
+        durationSlider.addEventListener('input', () => {
+            state.duration = parseFloat(durationSlider.value);
+            durationVal.textContent = `${state.duration.toFixed(1)}s`;
+            generateRevealTimes();
+            replayAnimation();
+        });
+        glitchToggle.addEventListener('change', () => { state.glitch = glitchToggle.checked; });
+        loopToggle.addEventListener('change', () => { state.loop = loopToggle.checked; });
+        replayBtn.addEventListener('click', replayAnimation);
+
+        frameToggle.addEventListener('change', () => {
+            macosTitleBar.classList.toggle('hidden', !frameToggle.checked);
+            macosWindow.classList.toggle('macos-shadow', frameToggle.checked);
+        });
+
+        function setCleanMode(enabled) {
+            studioHeader.classList.toggle('hidden', enabled);
+            controlPanel.classList.toggle('hidden', enabled);
+            stageHint.classList.toggle('hidden', enabled);
+            exitCleanModeBtn.classList.toggle('hidden', !enabled);
+        }
+        cleanModeBtn.addEventListener('click', () => setCleanMode(true));
+        exitCleanModeBtn.addEventListener('click', () => setCleanMode(false));
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setCleanMode(false);
+        });
+
+        exportWebmBtn.addEventListener('click', exportWebM);
+        savePngBtn.addEventListener('click', saveHDPng);
+        exportHtmlBtn.addEventListener('click', exportStandaloneHTML);
+
+        // --- Boot Studio on Window Load ---
+        window.onload = () => {
+            const sample = createSampleEyesCanvas();
+            state.sourceEl = sample;
+            state.sourceW = sample.width;
+            state.sourceH = sample.height;
+            updateGridDimensions();
+            state.needsSampleUpdate = true;
+            replayAnimation();
+            requestAnimationFrame(renderLoop);
+        };
+    </script>
+</body>
+</html>
+```
