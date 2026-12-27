@@ -1,0 +1,1306 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinetic Typography & Fisheye Edit Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Kinetic Typography + UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060608;
+            color: #e4e4e7;
+        }
+        /* Sleek dark range sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 4px;
+            border-radius: 9999px;
+            background: #27272a;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #bef264;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(190, 242, 100, 0.55);
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border: none;
+            border-radius: 9999px;
+            background: #bef264;
+            box-shadow: 0 0 10px rgba(190, 242, 100, 0.55);
+        }
+        /* Custom scrollbar */
+        .studio-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .studio-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .studio-scroll::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        .studio-scroll::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+        /* Subtle studio dot backdrop */
+        .studio-bg {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lime-300/30 selection:text-lime-200 overflow-x-hidden">
+
+    <!-- Toast Notification (replaces alert/confirm) -->
+    <div id="toast" class="fixed top-4 right-4 z-50 transform transition-all duration-300 -translate-y-24 opacity-0 pointer-events-none">
+        <div class="bg-zinc-900/95 backdrop-blur-md border border-zinc-700/80 text-zinc-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <span id="toastDot" class="w-2 h-2 rounded-full bg-lime-400 shrink-0"></span>
+            <span id="toastMsg">Ready</span>
+        </div>
+    </div>
+
+    <!-- Top Studio Header -->
+    <header class="w-full border-b border-zinc-800/80 bg-[#060608]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-lime-300 text-zinc-950 flex items-center justify-center font-mono font-extrabold text-xs shadow-lg shadow-lime-400/20">
+                    FX
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
+                        Kinetic Typography & Fisheye Studio
+                    </h1>
+                    <p class="text-[11px] text-zinc-400 hidden sm:block">WebGL Optical Fisheye • Beat-Synced Reels Engine</p>
+                </div>
+            </div>
+
+            <!-- Aspect Ratio Switcher -->
+            <div class="flex items-center bg-zinc-900/90 border border-zinc-800 rounded-xl p-1 gap-1" id="aspectSwitcher">
+                <button data-aspect="9:16" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition cursor-pointer bg-lime-300 text-zinc-950">9:16</button>
+                <button data-aspect="1:1" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition cursor-pointer text-zinc-400 hover:text-white">1:1</button>
+                <button data-aspect="16:9" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition cursor-pointer text-zinc-400 hover:text-white">16:9</button>
+            </div>
+
+            <!-- Quick Export Actions -->
+            <div class="flex items-center gap-2">
+                <button id="savePngBtn" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span class="hidden sm:inline">Save HD PNG</span>
+                    <span class="sm:hidden">PNG</span>
+                </button>
+
+                <button id="recordBtn" class="px-3.5 py-1.5 rounded-lg bg-lime-300 hover:bg-lime-200 active:scale-95 text-zinc-950 text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-lime-400/15 cursor-pointer">
+                    <span id="recDot" class="w-2 h-2 rounded-full bg-rose-600"></span>
+                    <span id="recordBtnText">Record WebM</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Grid -->
+    <div class="flex-1 flex flex-col lg:flex-row max-w-[1640px] w-full mx-auto">
+
+        <!-- Left Control Sidebar -->
+        <aside class="w-full lg:w-[360px] xl:w-[385px] shrink-0 border-b lg:border-b-0 lg:border-r border-zinc-800/80 bg-[#0b0b0f]/95 p-4 space-y-4 lg:h-[calc(100vh-53px)] lg:overflow-y-auto studio-scroll order-2 lg:order-1">
+
+            <!-- 1. Kinetic Animation Presets -->
+            <section class="rounded-xl bg-zinc-900/55 border border-zinc-800/90 p-3.5 space-y-2.5">
+                <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Kinetic Preset</h2>
+                <div class="grid grid-cols-2 gap-1.5" id="presetGrid">
+                    <button data-preset="slam" class="preset-btn px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-lime-300 text-zinc-950 border-lime-300">
+                        <span class="block text-xs font-bold">Beat Slam</span>
+                        <span class="block text-[10px] opacity-75">Scale punch + kick</span>
+                    </button>
+                    <button data-preset="glitch" class="preset-btn px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-600">
+                        <span class="block text-xs font-bold">Glitch Slice</span>
+                        <span class="block text-[10px] text-zinc-400">RGB tear + decode</span>
+                    </button>
+                    <button data-preset="elastic" class="preset-btn px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-600">
+                        <span class="block text-xs font-bold">Elastic Stretch</span>
+                        <span class="block text-[10px] text-zinc-400">Squash & wave</span>
+                    </button>
+                    <button data-preset="strobe" class="preset-btn px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-600">
+                        <span class="block text-xs font-bold">Strobe Flash</span>
+                        <span class="block text-[10px] text-zinc-400">High-contrast invert</span>
+                    </button>
+                    <button data-preset="marquee" class="preset-btn col-span-2 px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-600">
+                        <span class="block text-xs font-bold">Marquee Warp</span>
+                        <span class="block text-[10px] text-zinc-400">Opposing kinetic ticker bands inside fisheye sphere</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. Script Editor -->
+            <section class="rounded-xl bg-zinc-900/55 border border-zinc-800/90 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Script (1 Line = 1 Beat)</h2>
+                    <span id="slideCountBadge" class="text-[10px] font-mono text-lime-300 bg-lime-400/10 px-2 py-0.5 rounded">6 slides</span>
+                </div>
+                <!-- One-Click Viral Script Presets -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-script="dev" class="script-preset-btn px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-medium text-zinc-200 transition cursor-pointer">Dev Flex</button>
+                    <button data-script="phonk" class="script-preset-btn px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-medium text-zinc-200 transition cursor-pointer">Gym Phonk</button>
+                    <button data-script="minimal" class="script-preset-btn px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-medium text-zinc-200 transition cursor-pointer">Minimal Quote</button>
+                </div>
+                <textarea
+                    id="scriptInput"
+                    rows="5"
+                    spellcheck="false"
+                    class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-lime-300 outline-none text-xs font-mono text-zinc-100 leading-relaxed resize-y"
+                >BUILD / DIFFERENT
+NO CAPCUT
+PURE CODE
+60 FPS
+FISHEYE FX
+SHIP IT</textarea>
+                <p class="text-[10px] text-zinc-500">Use <span class="font-mono text-zinc-300">/</span> inside a line to stack words vertically on the same slide.</p>
+            </section>
+
+            <!-- 3. Beat, Synth & Audio Sync -->
+            <section class="rounded-xl bg-zinc-900/55 border border-zinc-800/90 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Beat & Audio Sync</h2>
+                    <button id="tapTempoBtn" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-zinc-700 text-[11px] font-mono text-lime-300 font-semibold transition cursor-pointer">
+                        TAP TEMPO
+                    </button>
+                </div>
+
+                <!-- BPM Slider -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-zinc-300">Tempo (BPM)</span>
+                        <span id="bpmVal" class="font-mono text-lime-300 font-semibold">130 BPM</span>
+                    </div>
+                    <input type="range" id="bpmSlider" min="80" max="180" step="1" value="130" class="w-full">
+                </div>
+
+                <!-- Synth Beat Toggle & Custom Audio Upload -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="synthToggleBtn" class="px-2.5 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-zinc-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span id="synthDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+                        <span id="synthBtnText">Synth: OFF</span>
+                    </button>
+
+                    <button id="audioUploadBtn" class="px-2.5 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-zinc-300 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-lime-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                        </svg>
+                        <span id="audioBtnText" class="truncate">Load MP3/WAV</span>
+                    </button>
+                    <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
+                </div>
+            </section>
+
+            <!-- 4. Typography & Color Vibe -->
+            <section class="rounded-xl bg-zinc-900/55 border border-zinc-800/90 p-3.5 space-y-3">
+                <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Typography & Palette</h2>
+
+                <div class="space-y-1">
+                    <label for="fontSelect" class="block text-[11px] text-zinc-400">Font Style</label>
+                    <select id="fontSelect" class="w-full px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-100 outline-none focus:border-lime-300">
+                        <option value="anton">Ultra Bold Condensed (Anton / Impact)</option>
+                        <option value="mono">Brutalist Mono (JetBrains Mono)</option>
+                        <option value="serif">Editorial Serif (Playfair Display)</option>
+                        <option value="cyber">Cyber Display (Syne ExtraBold)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Text Size</span>
+                            <span id="textSizeVal" class="font-mono text-zinc-200">100%</span>
+                        </div>
+                        <input type="range" id="textSizeSlider" min="50" max="170" step="2" value="100" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Tracking</span>
+                            <span id="trackingVal" class="font-mono text-zinc-200">2px</span>
+                        </div>
+                        <input type="range" id="trackingSlider" min="-8" max="24" step="1" value="2" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Color Palettes -->
+                <div class="grid grid-cols-5 gap-1.5 pt-1" id="paletteGrid">
+                    <button data-palette="acid" title="Acid Lime on Void" class="palette-btn h-8 rounded-lg border-2 border-lime-300 flex overflow-hidden cursor-pointer">
+                        <span class="flex-1 bg-[#050507]"></span><span class="flex-1 bg-[#d9f99d]"></span>
+                    </button>
+                    <button data-palette="bw" title="Brutalist B&W" class="palette-btn h-8 rounded-lg border border-zinc-700 flex overflow-hidden cursor-pointer">
+                        <span class="flex-1 bg-[#000000]"></span><span class="flex-1 bg-[#ffffff]"></span>
+                    </button>
+                    <button data-palette="phonk" title="Crimson Phonk" class="palette-btn h-8 rounded-lg border border-zinc-700 flex overflow-hidden cursor-pointer">
+                        <span class="flex-1 bg-[#0b0205]"></span><span class="flex-1 bg-[#ff1e42]"></span>
+                    </button>
+                    <button data-palette="cyan" title="Electric Cyan" class="palette-btn h-8 rounded-lg border border-zinc-700 flex overflow-hidden cursor-pointer">
+                        <span class="flex-1 bg-[#020b12]"></span><span class="flex-1 bg-[#22d3ee]"></span>
+                    </button>
+                    <button data-palette="amber" title="Retro Amber" class="palette-btn h-8 rounded-lg border border-zinc-700 flex overflow-hidden cursor-pointer">
+                        <span class="flex-1 bg-[#0e0800]"></span><span class="flex-1 bg-[#ffb000]"></span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="allCapsToggle" checked class="w-3.5 h-3.5 accent-lime-300 rounded cursor-pointer">
+                        <span class="text-xs text-zinc-300">All-Caps</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="invertBeatToggle" class="w-3.5 h-3.5 accent-lime-300 rounded cursor-pointer">
+                        <span class="text-xs text-zinc-300">Invert on Beat</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 5. Fisheye & Lens FX Sliders -->
+            <section class="rounded-xl bg-zinc-900/55 border border-zinc-800/90 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Fisheye & WebGL Lens FX</h2>
+                    <button id="resetFxBtn" class="text-[11px] text-zinc-400 hover:text-white transition cursor-pointer">Reset</button>
+                </div>
+
+                <!-- Fisheye Strength -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-zinc-300">Fisheye Strength (Pinch ↔ Bulge)</span>
+                        <span id="fisheyeVal" class="font-mono text-lime-300">+0.55</span>
+                    </div>
+                    <input type="range" id="fisheyeSlider" min="-0.85" max="1.4" step="0.05" value="0.55" class="w-full">
+                </div>
+
+                <!-- Chromatic Aberration & Beat Kick -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">RGB Split</span>
+                            <span id="chromaVal" class="font-mono text-zinc-200">0.45</span>
+                        </div>
+                        <input type="range" id="chromaSlider" min="0" max="1.5" step="0.05" value="0.45" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Beat Kick</span>
+                            <span id="kickVal" class="font-mono text-zinc-200">0.70</span>
+                        </div>
+                        <input type="range" id="kickSlider" min="0" max="1.5" step="0.05" value="0.70" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Film Grain & Scanlines -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Film Grain</span>
+                            <span id="grainVal" class="font-mono text-zinc-200">0.14</span>
+                        </div>
+                        <input type="range" id="grainSlider" min="0" max="0.45" step="0.01" value="0.14" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-zinc-400">Scanlines</span>
+                            <span id="scanlinesVal" class="font-mono text-zinc-200">0.20</span>
+                        </div>
+                        <input type="range" id="scanlinesSlider" min="0" max="0.8" step="0.02" value="0.20" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Motion Blur / Trails -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="text-zinc-400">Motion Blur / Trails</span>
+                        <span id="trailsVal" class="font-mono text-zinc-200">0.20</span>
+                    </div>
+                    <input type="range" id="trailsSlider" min="0" max="0.85" step="0.05" value="0.20" class="w-full">
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Stage: Live 60FPS WebGL Canvas -->
+        <main class="flex-1 studio-bg flex flex-col items-center justify-center p-4 sm:p-6 min-h-[460px] lg:h-[calc(100vh-53px)] relative overflow-hidden order-1 lg:order-2">
+
+            <!-- Canvas Viewport Frame -->
+            <div id="stageWrapper" class="relative flex items-center justify-center rounded-2xl bg-black border border-zinc-800 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)] overflow-hidden transition-all duration-300">
+                <!-- Recording Badge -->
+                <div id="recBadge" class="hidden absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-rose-500/50 text-[11px] font-mono text-rose-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span id="recTimer">REC LOOP</span>
+                </div>
+
+                <!-- Main WebGL / Fallback Output Canvas -->
+                <canvas id="glCanvas" class="block max-w-full max-h-[68vh] sm:max-h-[72vh] w-auto h-auto"></canvas>
+            </div>
+
+            <!-- Playback Transport & Timeline Bar -->
+            <div class="mt-4 w-full max-w-lg rounded-xl bg-zinc-900/80 backdrop-blur-md border border-zinc-800 px-3.5 py-2.5 flex items-center gap-3">
+                <button id="playPauseBtn" class="w-8 h-8 rounded-lg bg-lime-300 hover:bg-lime-200 text-zinc-950 flex items-center justify-center transition shrink-0 cursor-pointer" title="Play / Pause">
+                    <svg id="pauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                    <svg id="playIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+
+                <button id="restartBtn" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition shrink-0 cursor-pointer" title="Restart Sequence">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                </button>
+
+                <!-- Timeline Progress -->
+                <div class="flex-1 space-y-1">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+                        <span id="slideIndicator">SLIDE 1 / 6</span>
+                        <span id="engineBadge">WebGL 60 FPS</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+                        <div id="timelineFill" class="h-full bg-lime-300 rounded-full transition-[width] duration-75" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Offscreen 2D Typography Canvas -->
+    <canvas id="textCanvas" class="hidden"></canvas>
+
+    <script>
+        /**
+         * Kinetic Typography & Fisheye Edit Studio
+         * Architecture:
+         * 1. Offscreen 2D Canvas renders high-impact kinetic typography presets synced to BPM / Audio.
+         * 2. WebGL Fragment Shader applies optical Fisheye/Pinch distortion, RGB Chromatic Aberration,
+         *    Bloom/Glow, CRT Scanlines, Film Grain, and Vignette at 60fps (with automatic 2D fallback).
+         * 3. Web Audio API provides optional synthesized kick/hi-hat beats + custom MP3/WAV bass analysis.
+         * 4. MediaRecorder exports clean WebM loops; toDataURL exports HD PNG snapshots.
+         */
+
+        // --- Presets & Palettes ---
+        const SCRIPT_PRESETS = {
+            dev: "BUILD / DIFFERENT\nNO CAPCUT\nPURE CODE\n60 FPS\nFISHEYE FX\nSHIP IT",
+            phonk: "ZERO / EXCUSES\nLOCK IN\nSTAY / SILENT\nLET RESULTS\nMAKE NOISE\nGRIND",
+            minimal: "LESS / NOISE\nMORE / SIGNAL\nDESIGN / IN MOTION\nCREATE / DAILY"
+        };
+
+        const PALETTES = {
+            acid:  { bg: '#050507', fg: '#d9f99d', accent: '#a3e635' },
+            bw:    { bg: '#000000', fg: '#ffffff', accent: '#e4e4e7' },
+            phonk: { bg: '#0b0205', fg: '#ff1e42', accent: '#ffffff' },
+            cyan:  { bg: '#020b12', fg: '#22d3ee', accent: '#f0f9ff' },
+            amber: { bg: '#0e0800', fg: '#ffb000', accent: '#fef08a' }
+        };
+
+        const FONTS = {
+            anton: '"Anton", Impact, "Arial Black", sans-serif',
+            mono:  '"JetBrains Mono", Menlo, Consolas, monospace',
+            serif: '"Playfair Display", Georgia, serif',
+            cyber: '"Syne", "Arial Black", sans-serif'
+        };
+
+        const ASPECT_DIMS = {
+            '9:16': { w: 720,  h: 1280 },
+            '1:1':  { w: 900,  h: 900  },
+            '16:9': { w: 1280, h: 720  }
+        };
+
+        const GLITCH_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+";
+
+        // --- DOM References ---
+        const glCanvas = document.getElementById('glCanvas');
+        const textCanvas = document.getElementById('textCanvas');
+        const textCtx = textCanvas.getContext('2d');
+
+        const aspectBtns = document.querySelectorAll('.aspect-btn');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+        const scriptPresetBtns = document.querySelectorAll('.script-preset-btn');
+        const paletteBtns = document.querySelectorAll('.palette-btn');
+
+        const scriptInput = document.getElementById('scriptInput');
+        const slideCountBadge = document.getElementById('slideCountBadge');
+        const bpmSlider = document.getElementById('bpmSlider');
+        const bpmVal = document.getElementById('bpmVal');
+        const tapTempoBtn = document.getElementById('tapTempoBtn');
+        const synthToggleBtn = document.getElementById('synthToggleBtn');
+        const synthDot = document.getElementById('synthDot');
+        const synthBtnText = document.getElementById('synthBtnText');
+        const audioUploadBtn = document.getElementById('audioUploadBtn');
+        const audioFileInput = document.getElementById('audioFileInput');
+        const audioBtnText = document.getElementById('audioBtnText');
+
+        const fontSelect = document.getElementById('fontSelect');
+        const textSizeSlider = document.getElementById('textSizeSlider');
+        const textSizeVal = document.getElementById('textSizeVal');
+        const trackingSlider = document.getElementById('trackingSlider');
+        const trackingVal = document.getElementById('trackingVal');
+        const allCapsToggle = document.getElementById('allCapsToggle');
+        const invertBeatToggle = document.getElementById('invertBeatToggle');
+
+        const fisheyeSlider = document.getElementById('fisheyeSlider');
+        const fisheyeVal = document.getElementById('fisheyeVal');
+        const chromaSlider = document.getElementById('chromaSlider');
+        const chromaVal = document.getElementById('chromaVal');
+        const kickSlider = document.getElementById('kickSlider');
+        const kickVal = document.getElementById('kickVal');
+        const grainSlider = document.getElementById('grainSlider');
+        const grainVal = document.getElementById('grainVal');
+        const scanlinesSlider = document.getElementById('scanlinesSlider');
+        const scanlinesVal = document.getElementById('scanlinesVal');
+        const trailsSlider = document.getElementById('trailsSlider');
+        const trailsVal = document.getElementById('trailsVal');
+        const resetFxBtn = document.getElementById('resetFxBtn');
+
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const playIcon = document.getElementById('playIcon');
+        const restartBtn = document.getElementById('restartBtn');
+        const slideIndicator = document.getElementById('slideIndicator');
+        const timelineFill = document.getElementById('timelineFill');
+        const engineBadge = document.getElementById('engineBadge');
+
+        const savePngBtn = document.getElementById('savePngBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const recordBtnText = document.getElementById('recordBtnText');
+        const recDot = document.getElementById('recDot');
+        const recBadge = document.getElementById('recBadge');
+        const recTimer = document.getElementById('recTimer');
+
+        // --- Studio State ---
+        const state = {
+            aspect: '9:16',
+            w: 720,
+            h: 1280,
+            preset: 'slam',
+            slides: [],
+            bpm: 130,
+            fontKey: 'anton',
+            textSize: 100,
+            tracking: 2,
+            allCaps: true,
+            invertOnBeat: false,
+            paletteKey: 'acid',
+            fisheye: 0.55,
+            chroma: 0.45,
+            beatKick: 0.70,
+            grain: 0.14,
+            scanlines: 0.20,
+            trails: 0.20,
+            isPlaying: true,
+            elapsed: 0,
+            lastFrameTime: performance.now(),
+            lastBeatIndex: -1,
+            synthEnabled: false,
+            audioCtx: null,
+            customAudioEl: null,
+            analyser: null,
+            freqData: null,
+            isRecording: false,
+            mediaRecorder: null,
+            recordedChunks: [],
+            tapTimes: []
+        };
+
+        // --- Toast Helper ---
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            const txt = document.getElementById('toastMsg');
+            txt.textContent = msg;
+            dot.className = isError
+                ? 'w-2 h-2 rounded-full bg-rose-500 shrink-0'
+                : 'w-2 h-2 rounded-full bg-lime-400 shrink-0';
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        // --- Parse Script Lines ---
+        function parseSlides() {
+            const raw = scriptInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+            state.slides = raw.length ? raw : ['BUILD / DIFFERENT'];
+            slideCountBadge.textContent = `${state.slides.length} slide${state.slides.length > 1 ? 's' : ''}`;
+        }
+
+        // --- WebGL Post-Processing Engine ---
+        let gl = null;
+        let glProgram = null;
+        let glTexture = null;
+        let uniforms = {};
+        let useWebGL = false;
+        let fallbackCtx = null;
+
+        function initWebGL() {
+            try {
+                gl = glCanvas.getContext('webgl', { preserveDrawingBuffer: true, antialias: false }) ||
+                     glCanvas.getContext('experimental-webgl', { preserveDrawingBuffer: true, antialias: false });
+            } catch (e) {
+                gl = null;
+            }
+
+            if (!gl) {
+                useWebGL = false;
+                fallbackCtx = glCanvas.getContext('2d');
+                engineBadge.textContent = '2D Fallback';
+                return;
+            }
+
+            const vsSource = `
+                attribute vec2 aPos;
+                varying vec2 vUv;
+                void main() {
+                    vUv = aPos * 0.5 + 0.5;
+                    vUv.y = 1.0 - vUv.y;
+                    gl_Position = vec4(aPos, 0.0, 1.0);
+                }
+            `;
+
+            // Optical Fisheye/Pinch + Radial RGB Chromatic Aberration + Bloom + Scanlines + Grain + Vignette
+            const fsSource = `
+                precision mediump float;
+                varying vec2 vUv;
+                uniform sampler2D uTex;
+                uniform float uTime;
+                uniform float uFisheye;
+                uniform float uChroma;
+                uniform float uGrain;
+                uniform float uScanlines;
+                uniform float uKick;
+                uniform float uBeatKick;
+                uniform vec2 uRes;
+
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                }
+
+                vec2 distort(vec2 uv, float k) {
+                    vec2 p = uv * 2.0 - 1.0;
+                    float aspect = uRes.x / max(1.0, uRes.y);
+                    p.x *= aspect;
+                    float r2 = dot(p, p);
+                    float factor = 1.0 + k * r2;
+                    // Subtle zoom compensation so fisheye fills the frame nicely
+                    float zoom = 1.0 / (1.0 + max(0.0, k) * 0.32);
+                    p = p * factor * zoom;
+                    p.x /= aspect;
+                    return p * 0.5 + 0.5;
+                }
+
+                vec3 sampleSafe(vec2 uv) {
+                    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.0);
+                    return texture2D(uTex, uv).rgb;
+                }
+
+                void main() {
+                    float dynFisheye = uFisheye + uKick * uBeatKick * 0.35;
+                    vec2 uv = distort(vUv, dynFisheye);
+
+                    // Radial Chromatic Aberration split boosted on beat hit
+                    vec2 centerDir = uv - 0.5;
+                    float chromaAmt = (uChroma * 0.014) + (uKick * uBeatKick * 0.024);
+                    vec2 offset = centerDir * chromaAmt;
+
+                    float r = sampleSafe(uv + offset).r;
+                    float g = sampleSafe(uv).g;
+                    float b = sampleSafe(uv - offset).b;
+                    vec3 col = vec3(r, g, b);
+
+                    // Lightweight 4-tap Bloom/Glow on bright typography
+                    vec2 px = vec2(3.0) / max(uRes, vec2(1.0));
+                    vec3 bloom = (
+                        sampleSafe(uv + vec2(px.x, 0.0)) +
+                        sampleSafe(uv - vec2(px.x, 0.0)) +
+                        sampleSafe(uv + vec2(0.0, px.y)) +
+                        sampleSafe(uv - vec2(0.0, px.y))
+                    ) * 0.25;
+                    col += bloom * (0.18 + uKick * 0.14);
+
+                    // CRT Scanlines
+                    if (uScanlines > 0.01) {
+                        float scan = sin(vUv.y * uRes.y * 1.35) * 0.5 + 0.5;
+                        col *= 1.0 - (uScanlines * 0.45 * scan);
+                    }
+
+                    // Animated Film Grain
+                    if (uGrain > 0.005) {
+                        float n = (hash(vUv * uRes + fract(uTime) * 100.0) - 0.5) * uGrain;
+                        col += vec3(n);
+                    }
+
+                    // Smooth Optical Vignette
+                    float dist = length(vUv - 0.5);
+                    float vig = smoothstep(0.88, 0.32, dist);
+                    col *= mix(0.68, 1.0, vig);
+
+                    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+                }
+            `;
+
+            function compile(type, src) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                    gl.deleteShader(s);
+                    return null;
+                }
+                return s;
+            }
+
+            const vs = compile(gl.VERTEX_SHADER, vsSource);
+            const fs = compile(gl.FRAGMENT_SHADER, fsSource);
+            if (!vs || !fs) {
+                useWebGL = false;
+                fallbackCtx = glCanvas.getContext('2d');
+                engineBadge.textContent = '2D Fallback';
+                return;
+            }
+
+            glProgram = gl.createProgram();
+            gl.attachShader(glProgram, vs);
+            gl.attachShader(glProgram, fs);
+            gl.linkProgram(glProgram);
+            gl.useProgram(glProgram);
+
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(glProgram, 'aPos');
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+            glTexture = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, glTexture);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+            ['uTex', 'uTime', 'uFisheye', 'uChroma', 'uGrain', 'uScanlines', 'uKick', 'uBeatKick', 'uRes'].forEach(name => {
+                uniforms[name] = gl.getUniformLocation(glProgram, name);
+            });
+
+            useWebGL = true;
+            engineBadge.textContent = 'WebGL 60 FPS';
+        }
+
+        function setCanvasAspect(aspectKey) {
+            state.aspect = aspectKey;
+            const dims = ASPECT_DIMS[aspectKey] || ASPECT_DIMS['9:16'];
+            state.w = dims.w;
+            state.h = dims.h;
+
+            textCanvas.width = dims.w;
+            textCanvas.height = dims.h;
+            glCanvas.width = dims.w;
+            glCanvas.height = dims.h;
+
+            if (useWebGL && gl) {
+                gl.viewport(0, 0, dims.w, dims.h);
+            }
+            // Clear offscreen canvas immediately
+            textCtx.fillStyle = PALETTES[state.paletteKey].bg;
+            textCtx.fillRect(0, 0, dims.w, dims.h);
+        }
+
+        // --- Web Audio API Synth Beat + Custom Track Bass Analyser ---
+        function ensureAudioCtx() {
+            if (!state.audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) state.audioCtx = new AC();
+            }
+            if (state.audioCtx && state.audioCtx.state === 'suspended') {
+                state.audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function triggerSynthBeat(beatIndex) {
+            if (!state.synthEnabled || !state.audioCtx) return;
+            const ctx = state.audioCtx;
+            const now = ctx.currentTime;
+
+            // Punchy sub-kick oscillator
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.13);
+            gain.gain.setValueAtTime(0.55, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+
+            // Crisp hi-hat on odd beats
+            if (beatIndex % 2 === 1) {
+                const bufferSize = ctx.sampleRate * 0.04;
+                const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = noiseBuf.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = noiseBuf;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.value = 7000;
+                const hGain = ctx.createGain();
+                hGain.gain.setValueAtTime(0.18, now);
+                hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+                noise.connect(filter);
+                filter.connect(hGain);
+                hGain.connect(ctx.destination);
+                noise.start(now);
+            }
+        }
+
+        function getBassEnergy() {
+            if (!state.analyser || !state.freqData || !state.customAudioEl || state.customAudioEl.paused) {
+                return 0;
+            }
+            state.analyser.getByteFrequencyData(state.freqData);
+            // Average lowest 8 bass bins
+            let sum = 0;
+            for (let i = 0; i < 8; i++) sum += state.freqData[i];
+            const avg = sum / (8 * 255);
+            return Math.max(0, (avg - 0.45) * 1.8);
+        }
+
+        // --- Helper: Draw Tracked (Letter-Spaced) Centered Text ---
+        function drawTrackedText(ctx, text, x, y, tracking) {
+            if (!tracking || tracking === 0) {
+                ctx.fillText(text, x, y);
+                return;
+            }
+            const chars = Array.from(text);
+            let totalW = 0;
+            const widths = chars.map(ch => {
+                const w = ctx.measureText(ch).width;
+                totalW += w;
+                return w;
+            });
+            totalW += tracking * Math.max(0, chars.length - 1);
+
+            let curX = x - totalW / 2;
+            const prevAlign = ctx.textAlign;
+            ctx.textAlign = 'left';
+            for (let i = 0; i < chars.length; i++) {
+                ctx.fillText(chars[i], curX, y);
+                curX += widths[i] + tracking;
+            }
+            ctx.textAlign = prevAlign;
+        }
+
+        // --- Offscreen 2D Kinetic Typography Renderer ---
+        function renderTypographyFrame(slideText, beatPhase, kick, beatIndex) {
+            const w = state.w;
+            const h = state.h;
+            const pal = PALETTES[state.paletteKey] || PALETTES.acid;
+
+            // Invert on beat or Strobe Flash preset
+            let isInverted = false;
+            if (state.preset === 'strobe') {
+                isInverted = (beatPhase < 0.22) || (beatIndex % 2 === 1 && beatPhase > 0.5 && beatPhase < 0.62);
+            } else if (state.invertOnBeat) {
+                isInverted = beatPhase < 0.16;
+            }
+
+            const bgCol = isInverted ? pal.fg : pal.bg;
+            const fgCol = isInverted ? pal.bg : pal.fg;
+
+            // Background clear with optional Motion Blur / Trails
+            if (state.trails > 0.01 && !isInverted) {
+                textCtx.globalAlpha = 1.0 - state.trails * 0.82;
+                textCtx.fillStyle = bgCol;
+                textCtx.fillRect(0, 0, w, h);
+                textCtx.globalAlpha = 1.0;
+            } else {
+                textCtx.fillStyle = bgCol;
+                textCtx.fillRect(0, 0, w, h);
+            }
+
+            // Prepare lines (split by "/")
+            let formatted = state.allCaps ? slideText.toUpperCase() : slideText;
+            const lines = formatted.split('/').map(s => s.trim()).filter(Boolean);
+            const minDim = Math.min(w, h);
+            const baseFontSize = Math.round((minDim * 0.18) * (state.textSize / 100));
+            const fontFamily = FONTS[state.fontKey] || FONTS.anton;
+
+            textCtx.textAlign = 'center';
+            textCtx.textBaseline = 'middle';
+            textCtx.fillStyle = fgCol;
+
+            // Preset 5: Marquee Warp (multi-row opposing kinetic ticker bands)
+            if (state.preset === 'marquee') {
+                const rows = 7;
+                const rowH = h / rows;
+                const mSize = Math.round(rowH * 0.68 * (state.textSize / 100));
+                textCtx.font = `800 ${mSize}px ${fontFamily}`;
+                const phrase = lines.join('  •  ') + '  •  ';
+
+                for (let r = 0; r < rows; r++) {
+                    const dir = r % 2 === 0 ? 1 : -1;
+                    const y = (r + 0.5) * rowH;
+                    const speed = (160 + (r % 3) * 45) * dir;
+                    const shift = ((state.elapsed * speed) + kick * 28 * dir) % (w * 1.2);
+                    const repeated = phrase.repeat(5);
+
+                    textCtx.save();
+                    textCtx.fillStyle = (r === Math.floor(rows / 2)) ? pal.accent : fgCol;
+                    textCtx.globalAlpha = (r === Math.floor(rows / 2)) ? 1.0 : 0.72;
+                    textCtx.fillText(repeated, w / 2 + shift, y);
+                    textCtx.restore();
+                }
+                return;
+            }
+
+            // Standard Centered Kinetic Presets (Beat Slam, Glitch Slice, Elastic Stretch, Strobe Flash)
+            // Compute per-preset transforms
+            let scaleX = 1.0;
+            let scaleY = 1.0;
+            let rot = 0;
+
+            if (state.preset === 'slam') {
+                // Hard scale-in slam + subtle overshoot settle
+                const slam = 1.0 + Math.pow(1.0 - Math.min(1, beatPhase * 3.2), 3) * 0.55;
+                scaleX = slam + kick * 0.08;
+                scaleY = slam + kick * 0.08;
+                rot = (beatIndex % 2 === 0 ? 1 : -1) * kick * 0.025;
+            } else if (state.preset === 'elastic') {
+                // Kinetic squash & stretch wave
+                const wave = Math.sin(beatPhase * Math.PI * 2.5) * Math.exp(-beatPhase * 2.8);
+                scaleX = 1.0 + wave * 0.42;
+                scaleY = 1.0 - wave * 0.34;
+            } else if (state.preset === 'strobe') {
+                scaleX = 1.0 + kick * 0.14;
+                scaleY = 1.0 + kick * 0.14;
+            } else if (state.preset === 'glitch') {
+                scaleX = 1.0 + kick * 0.06;
+                scaleY = 1.0 + kick * 0.06;
+            }
+
+            textCtx.save();
+            textCtx.translate(w / 2, h / 2);
+            textCtx.rotate(rot);
+            textCtx.scale(scaleX, scaleY);
+
+            // Auto-fit font size so widest line fits inside 86% of canvas width
+            let fontSize = baseFontSize;
+            textCtx.font = `800 ${fontSize}px ${fontFamily}`;
+            const maxAllowedW = w * 0.86;
+            for (const line of lines) {
+                const measured = textCtx.measureText(line).width + state.tracking * Math.max(0, line.length - 1);
+                if (measured > maxAllowedW) {
+                    fontSize = Math.floor(fontSize * (maxAllowedW / measured));
+                    textCtx.font = `800 ${fontSize}px ${fontFamily}`;
+                }
+            }
+
+            const lineHeight = fontSize * 1.06;
+            const totalH = lines.length * lineHeight;
+            const startY = -totalH / 2 + lineHeight / 2;
+
+            lines.forEach((rawLine, idx) => {
+                let displayLine = rawLine;
+
+                // Glitch Slice: character scramble decode during first 28% of beat
+                if (state.preset === 'glitch' && beatPhase < 0.28) {
+                    const revealRatio = beatPhase / 0.28;
+                    displayLine = rawLine.split('').map((ch, ci) => {
+                        if (ch === ' ') return ' ';
+                        if (ci / rawLine.length < revealRatio) return ch;
+                        const seed = Math.floor(state.elapsed * 45 + ci * 13 + idx * 7) % GLITCH_CHARS.length;
+                        return GLITCH_CHARS[seed];
+                    }).join('');
+                }
+
+                const y = startY + idx * lineHeight;
+
+                // Optional subtle outline accent on multi-line second row
+                if (lines.length > 1 && idx === lines.length - 1 && !isInverted) {
+                    textCtx.fillStyle = pal.accent;
+                } else {
+                    textCtx.fillStyle = fgCol;
+                }
+
+                drawTrackedText(textCtx, displayLine, 0, y, state.tracking);
+            });
+
+            textCtx.restore();
+
+            // Glitch Slice: horizontal RGB slice displacement tears on canvas
+            if (state.preset === 'glitch' && beatPhase < 0.4) {
+                const slices = 5;
+                for (let s = 0; s < slices; s++) {
+                    const sy = Math.floor(Math.random() * h);
+                    const sh = Math.floor(12 + Math.random() * 44);
+                    const dx = Math.floor((Math.random() - 0.5) * 65 * (1 - beatPhase * 2));
+                    textCtx.drawImage(textCanvas, 0, sy, w, sh, dx, sy, w, sh);
+                }
+            }
+
+            // Subtle corner telemetry accents (gives that viral coded-edit aesthetic)
+            textCtx.save();
+            textCtx.fillStyle = fgCol;
+            textCtx.globalAlpha = 0.35;
+            textCtx.font = '700 18px "JetBrains Mono", monospace';
+            textCtx.textAlign = 'left';
+            textCtx.fillText(`BPM:${state.bpm}`, 28, 36);
+            textCtx.textAlign = 'right';
+            textCtx.fillText(`0${(beatIndex % state.slides.length) + 1}/0${state.slides.length}`, w - 28, 36);
+            textCtx.restore();
+        }
+
+        // --- Main 60FPS Render Loop ---
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+            state.lastFrameTime = now;
+
+            if (state.isPlaying) {
+                state.elapsed += dt;
+            }
+
+            const beatDur = 60 / state.bpm;
+            const totalBeats = state.elapsed / beatDur;
+            const beatIndex = Math.floor(totalBeats);
+            const beatPhase = totalBeats - beatIndex; // 0..1 within current beat
+
+            // Trigger synth beat on new beat edge
+            if (state.isPlaying && beatIndex !== state.lastBeatIndex) {
+                state.lastBeatIndex = beatIndex;
+                triggerSynthBeat(beatIndex);
+            }
+
+            // Exponentially decaying beat kick + optional real-time audio bass boost
+            const synthKick = Math.exp(-beatPhase * 6.5);
+            const audioBass = getBassEnergy();
+            const kick = Math.min(1.4, synthKick + audioBass);
+
+            const slideIdx = beatIndex % state.slides.length;
+            const currentSlide = state.slides[slideIdx] || 'BUILD / DIFFERENT';
+
+            // Update timeline UI
+            slideIndicator.textContent = `SLIDE ${slideIdx + 1} / ${state.slides.length}`;
+            const loopProgress = ((slideIdx + beatPhase) / state.slides.length) * 100;
+            timelineFill.style.width = `${Math.min(100, loopProgress).toFixed(1)}%`;
+
+            // 1. Draw offscreen 2D typography
+            renderTypographyFrame(currentSlide, beatPhase, kick, beatIndex);
+
+            // 2. Pass through WebGL Fisheye/Lens Shader (or 2D fallback)
+            if (useWebGL && gl) {
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, glTexture);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
+
+                gl.uniform1i(uniforms.uTex, 0);
+                gl.uniform1f(uniforms.uTime, state.elapsed);
+                gl.uniform1f(uniforms.uFisheye, state.fisheye);
+                gl.uniform1f(uniforms.uChroma, state.chroma);
+                gl.uniform1f(uniforms.uGrain, state.grain);
+                gl.uniform1f(uniforms.uScanlines, state.scanlines);
+                gl.uniform1f(uniforms.uKick, kick);
+                gl.uniform1f(uniforms.uBeatKick, state.beatKick);
+                gl.uniform2f(uniforms.uRes, state.w, state.h);
+
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            } else if (fallbackCtx) {
+                fallbackCtx.drawImage(textCanvas, 0, 0);
+            }
+        }
+
+        // --- Recording & Export ---
+        function toggleRecordWebM() {
+            if (state.isRecording && state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+                state.mediaRecorder.stop();
+                return;
+            }
+
+            if (typeof MediaRecorder === 'undefined' || !glCanvas.captureStream) {
+                showToast('WebM recording is not supported in this browser.', true);
+                return;
+            }
+
+            const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+            const mimeType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+            try {
+                // Restart from Slide 1 for a clean loop recording
+                state.elapsed = 0;
+                state.lastBeatIndex = -1;
+                state.isPlaying = true;
+                syncPlayUI();
+
+                const stream = glCanvas.captureStream(60);
+                const recorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 8000000 } : undefined);
+                state.recordedChunks = [];
+                state.mediaRecorder = recorder;
+
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    state.isRecording = false;
+                    recBadge.classList.add('hidden');
+                    recordBtnText.textContent = 'Record WebM';
+                    recDot.classList.remove('animate-ping');
+
+                    const blob = new Blob(state.recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `kinetic_fisheye_${state.preset}_${Date.now()}.webm`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Downloaded WebM video loop!');
+                };
+
+                state.isRecording = true;
+                recBadge.classList.remove('hidden');
+                recordBtnText.textContent = 'Stop Recording';
+                recDot.classList.add('animate-ping');
+                recorder.start();
+
+                // Automatically stop after 1 full loop of all slides
+                const loopDurationMs = (state.slides.length * (60 / state.bpm)) * 1000 + 120;
+                setTimeout(() => {
+                    if (recorder.state === 'recording') recorder.stop();
+                }, loopDurationMs);
+            } catch (err) {
+                state.isRecording = false;
+                showToast('Unable to start WebM recording.', true);
+            }
+        }
+
+        function saveHDPng() {
+            try {
+                const a = document.createElement('a');
+                a.download = `kinetic_fisheye_${state.preset}_${Date.now()}.png`;
+                a.href = glCanvas.toDataURL('image/png');
+                a.click();
+                showToast('Saved HD PNG snapshot!');
+            } catch (err) {
+                showToast('Unable to save PNG.', true);
+            }
+        }
+
+        function syncPlayUI() {
+            pauseIcon.classList.toggle('hidden', !state.isPlaying);
+            playIcon.classList.toggle('hidden', state.isPlaying);
+        }
+
+        // --- UI Event Listeners ---
+        aspectBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                aspectBtns.forEach(b => {
+                    b.className = 'aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition cursor-pointer text-zinc-400 hover:text-white';
+                });
+                btn.className = 'aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition cursor-pointer bg-lime-300 text-zinc-950';
+                setCanvasAspect(btn.dataset.aspect);
+            });
+        });
+
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                presetBtns.forEach(b => {
+                    b.className = 'preset-btn px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-600' + (b.dataset.preset === 'marquee' ? ' col-span-2' : '');
+                });
+                btn.className = 'preset-btn px-2.5 py-2 rounded-lg text-left border transition cursor-pointer bg-lime-300 text-zinc-950 border-lime-300' + (btn.dataset.preset === 'marquee' ? ' col-span-2' : '');
+                state.preset = btn.dataset.preset;
+            });
+        });
+
+        scriptPresetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.script;
+                if (SCRIPT_PRESETS[key]) {
+                    scriptInput.value = SCRIPT_PRESETS[key];
+                    parseSlides();
+                    state.elapsed = 0;
+                    state.lastBeatIndex = -1;
+                }
+            });
+        });
+        scriptInput.addEventListener('input', parseSlides);
+
+        bpmSlider.addEventListener('input', () => {
+            state.bpm = parseInt(bpmSlider.value, 10);
+            bpmVal.textContent = `${state.bpm} BPM`;
+        });
+
+        tapTempoBtn.addEventListener('click', () => {
+            const now = performance.now();
+            state.tapTimes = state.tapTimes.filter(t => now - t < 2500);
+            state.tapTimes.push(now);
+            if (state.tapTimes.length >= 2) {
+                let sum = 0;
+                for (let i = 1; i < state.tapTimes.length; i++) {
+                    sum += state.tapTimes[i] - state.tapTimes[i - 1];
+                }
+                const avgMs = sum / (state.tapTimes.length - 1);
+                const calcBpm = Math.max(80, Math.min(180, Math.round(60000 / avgMs)));
+                state.bpm = calcBpm;
+                bpmSlider.value = calcBpm;
+                bpmVal.textContent = `${calcBpm} BPM`;
+            }
+        });
+
+        synthToggleBtn.addEventListener('click', () => {
+            ensureAudioCtx();
+            state.synthEnabled = !state.synthEnabled;
+            synthDot.className = state.synthEnabled
+                ? 'w-2 h-2 rounded-full bg-lime-400 animate-pulse'
+                : 'w-2 h-2 rounded-full bg-zinc-600';
+            synthBtnText.textContent = state.synthEnabled ? 'Synth: ON' : 'Synth: OFF';
+        });
+
+        audioUploadBtn.addEventListener('click', () => audioFileInput.click());
+        audioFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            ensureAudioCtx();
+            if (state.customAudioEl) {
+                state.customAudioEl.pause();
+            }
+            const audio = new Audio(URL.createObjectURL(file));
+            audio.loop = true;
+            const src = state.audioCtx.createMediaElementSource(audio);
+            const analyser = state.audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            analyser.connect(state.audioCtx.destination);
+
+            state.customAudioEl = audio;
+            state.analyser = analyser;
+            state.freqData = new Uint8Array(analyser.frequencyBinCount);
+            audio.play().catch(() => {});
+            audioBtnText.textContent = file.name.slice(0, 12);
+            showToast(`Playing "${file.name}" with bass sync!`);
+            audioFileInput.value = '';
+        });
+
+        fontSelect.addEventListener('change', () => { state.fontKey = fontSelect.value; });
+        textSizeSlider.addEventListener('input', () => {
+            state.textSize = parseInt(textSizeSlider.value, 10);
+            textSizeVal.textContent = `${state.textSize}%`;
+        });
+        trackingSlider.addEventListener('input', () => {
+            state.tracking = parseInt(trackingSlider.value, 10);
+            trackingVal.textContent = `${state.tracking}px`;
+        });
+        allCapsToggle.addEventListener('change', () => { state.allCaps = allCapsToggle.checked; });
+        invertBeatToggle.addEventListener('change', () => { state.invertOnBeat = invertBeatToggle.checked; });
+
+        paletteBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                paletteBtns.forEach(b => b.className = 'palette-btn h-8 rounded-lg border border-zinc-700 flex overflow-hidden cursor-pointer');
+                btn.className = 'palette-btn h-8 rounded-lg border-2 border-lime-300 flex overflow-hidden cursor-pointer';
+                state.paletteKey = btn.dataset.palette;
+            });
+        });
+
+        fisheyeSlider.addEventListener('input', () => {
+            state.fisheye = parseFloat(fisheyeSlider.value);
+            fisheyeVal.textContent = (state.fisheye >= 0 ? '+' : '') + state.fisheye.toFixed(2);
+        });
+        chromaSlider.addEventListener('input', () => {
+            state.chroma = parseFloat(chromaSlider.value);
+            chromaVal.textContent = state.chroma.toFixed(2);
+        });
+        kickSlider.addEventListener('input', () => {
+            state.beatKick = parseFloat(kickSlider.value);
+            kickVal.textContent = state.beatKick.toFixed(2);
+        });
+        grainSlider.addEventListener('input', () => {
+            state.grain = parseFloat(grainSlider.value);
+            grainVal.textContent = state.grain.toFixed(2);
+        });
+        scanlinesSlider.addEventListener('input', () => {
+            state.scanlines = parseFloat(scanlinesSlider.value);
+            scanlinesVal.textContent = state.scanlines.toFixed(2);
+        });
+        trailsSlider.addEventListener('input', () => {
+            state.trails = parseFloat(trailsSlider.value);
+            trailsVal.textContent = state.trails.toFixed(2);
+        });
+
+        resetFxBtn.addEventListener('click', () => {
+            state.fisheye = 0.55; fisheyeSlider.value = 0.55; fisheyeVal.textContent = '+0.55';
+            state.chroma = 0.45; chromaSlider.value = 0.45; chromaVal.textContent = '0.45';
+            state.beatKick = 0.70; kickSlider.value = 0.70; kickVal.textContent = '0.70';
+            state.grain = 0.14; grainSlider.value = 0.14; grainVal.textContent = '0.14';
+            state.scanlines = 0.20; scanlinesSlider.value = 0.20; scanlinesVal.textContent = '0.20';
+            state.trails = 0.20; trailsSlider.value = 0.20; trailsVal.textContent = '0.20';
+        });
+
+        playPauseBtn.addEventListener('click', () => {
+            state.isPlaying = !state.isPlaying;
+            if (state.customAudioEl) {
+                state.isPlaying ? state.customAudioEl.play().catch(() => {}) : state.customAudioEl.pause();
+            }
+            syncPlayUI();
+        });
+
+        restartBtn.addEventListener('click', () => {
+            state.elapsed = 0;
+            state.lastBeatIndex = -1;
+            if (state.customAudioEl) state.customAudioEl.currentTime = 0;
+        });
+
+        savePngBtn.addEventListener('click', saveHDPng);
+        recordBtn.addEventListener('click', toggleRecordWebM);
+
+        // --- Boot on Window Load ---
+        window.onload = () => {
+            parseSlides();
+            initWebGL();
+            setCanvasAspect('9:16');
+            state.lastFrameTime = performance.now();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
+```
